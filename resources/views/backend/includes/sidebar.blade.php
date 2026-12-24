@@ -194,6 +194,26 @@
             </li>
         @endif
 
+        {{-- Inventory --}}
+        @canany(['user.access.inventory.editor', 'user.access.inventory.viewer'])
+            <li class="c-sidebar-nav-dropdown {{ activeClass(Route::is('dashboard.inventory.*'), 'c-open c-show') }}">
+                <x-utils.link href="#" icon="c-sidebar-nav-icon fa fa-archive" class="c-sidebar-nav-dropdown-toggle"
+                    :text="__('Inventory')"></x-utils.link>
+
+                <ul class="c-sidebar-nav-dropdown-items">
+                    @foreach (\App\Domains\Inventory\InventoryKind::KINDS as $kind => $meta)
+                        <li class="c-sidebar-nav-item">
+                            <x-utils.link :href="route('dashboard.inventory.types.index', $kind)" class="c-sidebar-nav-link" :text="__($meta['label'])"
+                                :active="activeClass(
+                                    request()->is('dashboard/inventory/' . $kind . '/*'),
+                                    'c-active',
+                                )"></x-utils.link>
+                        </li>
+                    @endforeach
+                </ul>
+            </li>
+        @endcanany
+
         {{-- Services --}}
         <li class="c-sidebar-nav-title">@lang('Services')</li>
         @if (
