@@ -26,7 +26,7 @@ class InventoryApiTest extends TestCase
 
     $typeKeys = ['id', 'code', 'title', 'subtitle', 'description', 'parent_id', 'thumb_url', 'created_at', 'updated_at'];
     $publicFields = array_values(array_diff(array_keys($itemClass::fields()), ['price']));
-    $itemKeys = array_merge(['id', 'code', 'title', 'type'], $publicFields, ['thumb_url', 'created_at', 'updated_at']);
+    $itemKeys = array_merge(['id', 'code', 'title', 'type', 'locations'], $publicFields, ['thumb_url', 'created_at', 'updated_at']);
 
     $this->getJson("{$base}/types")->assertOk()->assertJsonPath('meta.per_page', 20);
     $this->assertSame($typeKeys, array_keys($this->getJson("{$base}/types")->json('data.0')));

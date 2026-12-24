@@ -9,6 +9,7 @@ use App\Http\Controllers\API\V2\EventApiController as EventApiV2Controller;
 use App\Http\Controllers\API\CourseApiController;
 use App\Http\Controllers\API\EmailApiController;
 use App\Http\Controllers\API\InventoryItemApiController;
+use App\Http\Controllers\API\InventoryLocationApiController;
 use App\Http\Controllers\API\InventoryTypeApiController;
 use App\Http\Controllers\API\SemesterApiController;
 use App\Http\Controllers\API\TaxonomyApiController;
@@ -58,6 +59,16 @@ Route::group(['prefix' => 'taxonomy/v1/', 'as' => 'api.taxonomy.'], function () 
   )->name('term.get');
 });
 
+
+// Inventory locations (Public, read only)
+Route::group([
+  'prefix' => 'inventory/v1/locations',
+  'as' => 'api.inventory.locations.',
+  'where' => ['id' => '[0-9]+'],
+], function () {
+  Route::get('/', [InventoryLocationApiController::class, 'index'])->name('index');
+  Route::get('/{id}', [InventoryLocationApiController::class, 'show'])->name('show');
+});
 
 // Inventory (Public to read, App Management API key with the inventory scope to write)
 Route::group([

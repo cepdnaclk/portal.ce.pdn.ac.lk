@@ -17,7 +17,7 @@ class InventoryItemApiController extends Controller
       'type' => 'nullable|integer',
     ]);
 
-    $items = InventoryKind::get($kind)['item']::with('type.parent.parent')
+    $items = InventoryKind::get($kind)['item']::with('type.parent.parent', 'locations.parent.parent')
       ->when($request->query('search'), function ($query, $term) {
         $query->search($term);
       })
@@ -39,6 +39,7 @@ class InventoryItemApiController extends Controller
   public function store(ItemRequest $request, string $kind)
   {
     $item = InventoryKind::get($kind)['item']::create($request->payload());
+    $request->syncLocations($item);
     // Reload, so that database defaults appear in the response
     $item->refresh();
 
@@ -55,6 +56,8 @@ class InventoryItemApiController extends Controller
     }, $item::fields());
 
     $item->update($request->payload() + $cleared);
+    // Not cleared when left out, like the image, so older clients cannot erase them
+    $request->syncLocations($item);
 
     return new InventoryItemResource($item);
   }
