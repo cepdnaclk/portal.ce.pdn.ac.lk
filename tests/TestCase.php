@@ -72,6 +72,17 @@ abstract class TestCase extends BaseTestCase
     return $user;
   }
 
+  protected function loginAsInventoryManager()
+  {
+    $inventoryManagerRole = Role::where('name', 'Inventory Manager')->first();
+    $user = User::factory()->user()->create(['name' => 'Test Inventory Manager']);
+    $user->assignRole($inventoryManagerRole->name);
+    $this->assignDefaultTenant($user);
+    $this->actingAs($user);
+
+    return $user;
+  }
+
   protected function assignDefaultTenant(User $user): void
   {
     $defaultTenantId = Tenant::defaultId();
