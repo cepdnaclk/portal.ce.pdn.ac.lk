@@ -54,6 +54,14 @@ abstract class InventoryItem extends Model
     'isElectrical' => 'boolean',
   ];
 
+  protected static function booted()
+  {
+    // item_id has no foreign key, so the database cannot remove the links
+    static::deleted(function ($item) {
+      $item->locations()->detach();
+    });
+  }
+
   /**
    * name => ['label' => ..., 'input' => ..., 'rules' => ...]
    */
@@ -80,6 +88,11 @@ abstract class InventoryItem extends Model
   public function type()
   {
     return $this->belongsTo(static::TYPE, 'type_id');
+  }
+
+  public function locations()
+  {
+    return $this->morphToMany(InventoryLocation::class, 'item', 'inventory_item_locations', 'item_id', 'location_id');
   }
 
   public function inventoryCode(): string
