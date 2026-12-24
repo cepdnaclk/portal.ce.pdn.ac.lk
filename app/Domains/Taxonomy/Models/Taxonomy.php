@@ -5,6 +5,7 @@ namespace App\Domains\Taxonomy\Models;
 use App\Domains\Auth\Models\User;
 use Database\Factories\TaxonomyFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use App\Domains\Taxonomy\Models\TaxonomyTerm;
 use App\Domains\Taxonomy\Models\TaxonomyPage;
@@ -19,10 +20,6 @@ class Taxonomy extends Model
 {
   use HasFactory,
     LogsActivity;
-
-
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
 
   protected $fillable = [
     'code',
@@ -144,5 +141,10 @@ class Taxonomy extends Model
   protected static function newFactory()
   {
     return TaxonomyFactory::new();
+  }
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
   }
 }

@@ -5,6 +5,7 @@ namespace App\Domains\AcademicProgram\Course\Models;
 use App\Domains\AcademicProgram\Course\Models\Traits\Scope\CourseScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
@@ -15,9 +16,6 @@ class CourseModule extends Model
   use CourseScope,
     HasFactory,
     LogsActivity;
-
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
 
   protected $table = 'course_modules';
 
@@ -52,5 +50,10 @@ class CourseModule extends Model
   public function course()
   {
     return $this->belongsTo(Course::class);
+  }
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
   }
 }

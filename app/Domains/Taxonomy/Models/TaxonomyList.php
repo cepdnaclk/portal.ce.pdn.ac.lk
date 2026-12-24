@@ -6,6 +6,7 @@ use App\Domains\Auth\Models\User;
 use Database\Factories\TaxonomyListFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use App\Domains\Tenant\Models\Tenant;
 
@@ -33,9 +34,6 @@ class TaxonomyList extends Model
 
   use HasFactory;
   use LogsActivity;
-
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
 
   protected $fillable = [
     'name',
@@ -87,5 +85,10 @@ class TaxonomyList extends Model
   protected static function newFactory()
   {
     return TaxonomyListFactory::new();
+  }
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
   }
 }
