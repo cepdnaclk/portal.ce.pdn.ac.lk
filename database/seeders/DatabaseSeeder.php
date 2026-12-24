@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use Database\Seeders\Inventory\InventorySeeder;
 use Database\Seeders\Roles\AcademicRoleSeeder;
 use Database\Seeders\Roles\EditorRoleSeeder;
 use Database\Seeders\Roles\InventoryRoleSeeder;
@@ -55,6 +56,11 @@ class DatabaseSeeder extends Seeder
       $this->call(SemesterSeeder::class);
       $this->call(CourseSeeder::class);
       $this->call(TaxonomyFileSeeder::class);
+    }
+
+    // Not in testing: the fixed IDs would collide with the factories
+    if (App::environment('local')) {
+      $this->call(InventorySeeder::class);
     }
 
     Model::reguard();
