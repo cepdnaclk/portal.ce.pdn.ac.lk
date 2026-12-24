@@ -17,6 +17,8 @@
                         <x-backend.shortcut-card route="{{ route('dashboard.inventory.items.index', $kind) }}"
                             label="{{ __($meta['singular'] . ' Items') }}" />
                     @endforeach
+                    <x-backend.shortcut-card route="{{ route('dashboard.inventory.locations.index') }}"
+                        label="{{ __('Locations') }}" />
                 </div>
             </x-slot>
         </x-backend.card>
