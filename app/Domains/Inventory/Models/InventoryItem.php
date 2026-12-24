@@ -1,0 +1,107 @@
+<?php
+
+namespace App\Domains\Inventory\Models;
+
+use App\Domains\Inventory\Models\Traits\HasThumbnail;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\Traits\LogsActivity;
+
+/**
+ * An inventory item. Subclasses define TYPE and fields().
+ */
+abstract class InventoryItem extends Model
+{
+  use HasFactory,
+    HasThumbnail,
+    LogsActivity;
+
+  /** Every field of every kind: name => [label, input]. */
+  const FIELDS = [
+    'brand' => ['Brand', 'text'],
+    'productCode' => ['Product Code', 'text'],
+    'formFactor' => ['Form Factor', 'text'],
+    'description' => ['Description', 'textarea'],
+    'specifications' => ['Specifications', 'textarea'],
+    'instructions' => ['Usage Instructions', 'textarea'],
+    'datasheet' => ['Datasheet URL', 'url'],
+    'datasheetURL' => ['Datasheet URL', 'url'],
+    'isElectrical' => ['Electrical Item', 'checkbox'],
+    'powerRating' => ['Power Rating (Watts)', 'number'],
+    'width' => ['Width (cm)', 'number'],
+    'length' => ['Length (cm)', 'number'],
+    'height' => ['Height (cm)', 'number'],
+    'weight' => ['Weight (g)', 'number'],
+    'quantity' => ['Quantity', 'number'],
+    'price' => ['Price (LKR)', 'number'],
+  ];
+
+  const RULES = [
+    'text' => 'nullable|string|max:255',
+    'textarea' => 'nullable|string|max:16000',
+    'url' => 'nullable|url|max:2048',
+    'checkbox' => 'sometimes|boolean',
+    'number' => 'nullable|numeric|min:0|max:99999999',
+  ];
+
+  protected static $logFillable = true;
+  protected static $logOnlyDirty = true;
+
+  protected $casts = [
+    'type_id' => 'integer',
+    'quantity' => 'integer',
+    'price' => 'decimal:2',
+    'isElectrical' => 'boolean',
+  ];
+
+  /**
+   * name => ['label' => ..., 'input' => ..., 'rules' => ...]
+   */
+  abstract public static function fields(): array;
+
+  protected static function defineFields(array $names): array
+  {
+    $fields = [];
+
+    foreach ($names as $name) {
+      [$label, $input] = self::FIELDS[$name];
+      $rules = $name === 'quantity' ? 'nullable|integer|min:0|max:2147483647' : self::RULES[$input];
+      $fields[$name] = compact('label', 'input', 'rules');
+    }
+
+    return $fields;
+  }
+
+  public function getFillable()
+  {
+    return array_merge(['title', 'type_id', 'thumb'], array_keys(static::fields()));
+  }
+
+  public function type()
+  {
+    return $this->belongsTo(static::TYPE, 'type_id');
+  }
+
+  public function inventoryCode(): string
+  {
+    return $this->type->inventoryCode() . '/' . $this->id;
+  }
+
+  public function thumbUrl(): string
+  {
+    return $this->thumb ? asset('storage/' . $this->thumb) : $this->type->thumbUrl();
+  }
+
+  public function scopeSearch($query, string $term)
+  {
+    $columns = array_keys(array_filter(static::fields(), function ($field) {
+      return in_array($field['input'], ['text', 'textarea']);
+    }));
+
+    return $query->where(function ($query) use ($columns, $term) {
+      foreach (array_merge(['title'], $columns) as $column) {
+        $query->orWhere($column, 'like', "%{$term}%");
+      }
+    });
+  }
+}
