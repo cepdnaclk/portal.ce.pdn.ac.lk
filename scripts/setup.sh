@@ -3,9 +3,6 @@
 echo "Running : composer install"
 composer install
 
-echo "Running : composer update"
-composer update
-
 echo "Running : pnpm install"
 pnpm install
 

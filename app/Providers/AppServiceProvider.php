@@ -3,10 +3,12 @@
 namespace App\Providers;
 
 use App\Support\Facades\Socialite;
+use App\Validation\Validator as AppValidator;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
 
 /**
@@ -35,6 +37,11 @@ class AppServiceProvider extends ServiceProvider
     Schema::defaultStringLength(191);
     ini_set('max_execution_time', 120);
     AliasLoader::getInstance()->alias('Socialite', Socialite::class);
+
+    // Laravel 8 gets no security releases, so harden the framework validator here
+    Validator::resolver(function ($translator, $data, $rules, $messages, $customAttributes) {
+      return new AppValidator($translator, $data, $rules, $messages, $customAttributes);
+    });
 
     // Email view namespace setup to support custom mail templates in resources/views/vendor/mail
     View::prependNamespace('mail', [resource_path('views/vendor/mail/html'), resource_path('views/vendor/mail/text')]);

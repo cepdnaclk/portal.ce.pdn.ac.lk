@@ -9,9 +9,6 @@ git reset --hard
 git fetch origin
 sudo git pull
 
-echo "Running: composer update in dev-mode"
-composer update --no-interaction
-
 echo "Running: composer install in dev-mode"
 composer install --no-interaction
 
