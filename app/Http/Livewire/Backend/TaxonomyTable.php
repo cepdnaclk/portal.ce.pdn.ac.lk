@@ -2,32 +2,31 @@
 
 namespace App\Http\Livewire\Backend;
 
+use App\Http\Livewire\Components\KeepsTableState;
 use App\Support\Concerns\ResolvesAvailableTenants;
 use App\Domains\Taxonomy\Models\Taxonomy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Rappasoft\LaravelLivewireTables\DataTableComponent;
 use Rappasoft\LaravelLivewireTables\Views\Column;
-use Rappasoft\LaravelLivewireTables\Views\Filter;
+use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 class TaxonomyTable extends DataTableComponent
 {
-  use ResolvesAvailableTenants;
+  use KeepsTableState, ResolvesAvailableTenants;
 
   protected string $tenantSortColumn = 'slug';
 
-  public array $perPageAccepted = [10, 25, 50, 100];
   public int $perPage = 25;
-  public bool $perPageAll = true;
 
-  public string $defaultSortColumn = 'created_at';
-  public string $defaultSortDirection = 'desc';
-
-  public function mount(): void
+  public function configure(): void
   {
-    $tenantIds = $this->getAvailableTenantIds();
-    if (count($tenantIds) === 1 && empty($this->filters['tenant'])) {
-      $this->filters['tenant'] = $tenantIds[0];
-    }
+    $this->setPrimaryKey('id')
+      ->setSingleSortingDisabled()
+      ->setColumnSelectDisabled()
+      ->setAdditionalSelects('taxonomies.*')
+      ->setPerPageAccepted([10, 25, 50, 100, -1])
+      ->setDefaultSort('created_at', 'desc');
   }
 
   public function columns(): array
@@ -37,21 +36,31 @@ class TaxonomyTable extends DataTableComponent
         ->searchable()->sortable(),
       Column::make("Name", "name")
         ->searchable()->sortable(),
-      Column::make("Tenant", "tenant.name"),
+      Column::make("Tenant")
+        ->label(fn($row) => $row->tenant?->name ?? 'N/A'),
       Column::make("Created by", "created_by")
-        ->sortable(),
+        ->sortable()
+        ->format(fn($value, $row) => $row->user_created->name ?? 'N/A'),
       Column::make("Updated by", "updated_by")
-        ->sortable(),
+        ->sortable()
+        ->format(fn($value, $row) => $row->user_updated->name ?? 'N/A'),
       Column::make("Created at", "created_at")
         ->sortable(),
       Column::make("Updated at", "updated_at")
         ->sortable(),
-      Column::make("API"),
+      Column::make("API")
+        ->label(fn($row) => $row->visibility
+          ? new HtmlString('<a target="_blank" href="' . e(route('api.v2.taxonomy.get_taxonomy', [
+            'taxonomy_code' => $row->code,
+            'tenant_slug' => $row->tenant?->slug,
+          ])) . '">/' . e($row->code) . '</a>')
+          : new HtmlString('<span>-</span>')),
       Column::make("Actions")
+        ->label(fn($row) => view('backend.taxonomy.table-actions', ['row' => $row]))
     ];
   }
 
-  public function query(): Builder
+  public function builder(): Builder
   {
     $tenantIds = $this->getAvailableTenantIds();
 
@@ -64,16 +73,6 @@ class TaxonomyTable extends DataTableComponent
       ->when(! auth()->user()?->hasAllAccess(), function ($query) use ($tenantIds) {
         $query->whereIn('tenant_id', $tenantIds);
       })
-      ->when($this->getFilter('tenant'), function ($query, $tenantId) {
-        $query->where('tenant_id', $tenantId);
-      })
-      ->when($this->getFilter('visibility'), function ($query, $visible) {
-        if ($visible === 1 || $visible === '1') {
-          $query->where('visibility', true);
-        } elseif ($visible === 2 || $visible === '2') {
-          $query->where('visibility', 0);
-        }
-      })
       ->with('user');
   }
 
@@ -83,22 +82,25 @@ class TaxonomyTable extends DataTableComponent
     $filters = [];
 
     if ($tenants->count() > 1) {
-      $filters['tenant'] = Filter::make('Tenant')
-        ->select(['' => 'Any'] + $tenants->pluck('name', 'id')->toArray());
+      $filters[] = SelectFilter::make('Tenant')
+        ->options(['' => 'Any'] + $tenants->pluck('name', 'id')->toArray())
+        ->filter(fn(Builder $query, $value) => $query->where('tenant_id', $value));
     }
 
     return array_merge($filters, [
-      'visibility' => Filter::make('Visible to public')
-        ->select([
+      SelectFilter::make('Visible to public', 'visibility')
+        ->options([
           '' => 'Any',
           1 => 'Visible',
           2 => 'Hidden',
-        ]),
+        ])
+        ->filter(function (Builder $query, $visible) {
+          if ((string) $visible === '1') {
+            $query->where('visibility', true);
+          } elseif ((string) $visible === '2') {
+            $query->where('visibility', 0);
+          }
+        }),
     ]);
-  }
-
-  public function rowView(): string
-  {
-    return 'backend.taxonomy.index-table-row';
   }
 }

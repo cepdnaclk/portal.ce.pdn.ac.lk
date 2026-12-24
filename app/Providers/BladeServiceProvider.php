@@ -17,6 +17,9 @@ class BladeServiceProvider extends ServiceProvider
   public function boot()
   {
     $this->registerCaptcha();
+
+    // @displayDate($date) or @displayDate($date, 'format')
+    Blade::directive('displayDate', fn($expression) => "<?php echo e(timezone()->convertToLocal($expression)); ?>");
   }
 
   /**

@@ -114,6 +114,7 @@ class GalleryService
     // If this is the first image, make it the cover
     if ($imageable->gallery()->count() === 1) {
       $this->setCoverImage($imageable, $galleryImage->id);
+      $galleryImage->refresh();
     }
 
     return $galleryImage;

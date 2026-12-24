@@ -9,14 +9,17 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 
 class PortalAppApiKeysTable extends PersistentStateDataTable
 {
-  public array $perPageAccepted = [5, 10, 25, 50];
-  public bool $perPageAll = true;
   public int $perPage = 10;
 
-  public string $defaultSortColumn = 'created_at';
-  public string $defaultSortDirection = 'desc';
-
   public $portalApp;
+
+  public function configure(): void
+  {
+    parent::configure();
+
+    $this->setPerPageAccepted([5, 10, 25, 50, -1])
+      ->setDefaultSort('created_at', 'desc');
+  }
 
   public function mount($portalApp): void
   {
@@ -30,31 +33,35 @@ class PortalAppApiKeysTable extends PersistentStateDataTable
 
   public function columns(): array
   {
+    $date = fn(string $format) => fn($value) => $value?->format($format) ?? '-';
+
     return [
       Column::make(__('Key Prefix'), 'key_prefix')
         ->searchable()
-        ->sortable(),
+        ->sortable()
+        ->format(fn($value) => '<span class="text-monospace">' . e($value ?? '-') . '</span>')
+        ->html(),
       Column::make(__('Created'), 'created_at')
-        ->sortable(),
+        ->sortable()
+        ->format($date('Y-m-d H:i')),
       Column::make(__('Last Used'), 'last_used_at')
-        ->sortable(),
+        ->sortable()
+        ->format($date('Y-m-d H:i')),
       Column::make(__('Expires'), 'expires_at')
-        ->sortable(),
+        ->sortable()
+        ->format($date('Y-m-d')),
       Column::make(__('Revoked'), 'revoked_at')
-        ->sortable(),
-      Column::make(__('Actions')),
+        ->sortable()
+        ->format($date('Y-m-d H:i')),
+      Column::make(__('Actions'))
+        ->label(fn($row) => view('backend.portal-apps.keys.table-actions', ['row' => $row])),
     ];
   }
 
-  public function query(): Builder
+  public function builder(): Builder
   {
     return ApiKey::query()
       ->where('portal_app_id', $this->portalApp->id)
       ->orderByDesc('created_at');
-  }
-
-  public function rowView(): string
-  {
-    return 'backend.portal-apps.keys.index-table-row';
   }
 }

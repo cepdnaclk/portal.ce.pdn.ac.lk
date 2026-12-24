@@ -6,171 +6,80 @@ use Illuminate\Support\Facades\Cookie;
 use Rappasoft\LaravelLivewireTables\DataTableComponent;
 
 /**
- * Base DataTable component that persists filters/search/pagination to a cookie
- * and restores them when the page is loaded with no query params.
+ * Base DataTable component that keeps search, filters, per page and page in a
+ * cookie, and restores them when the page is loaded with no query string.
  */
 abstract class PersistentStateDataTable extends DataTableComponent
 {
-  /**
-   * Which parts of the state to persist.
-   * Supported keys: filters, perPage, page, sorts
-   *
-   * @var array
-   */
-  protected array $persistedStateKeys = ['filters', 'perPage', 'page'];
+  use KeepsTableState;
 
   /**
-   * Hook after the child component's mount() has run.
-   * We restore the cookie state only if there are no query params.
+   * Settings shared by every table. Subclasses add their own settings here, and
+   * must call parent::configure() first.
    */
+  public function configure(): void
+  {
+    $this->setPrimaryKey('id')
+      ->setSingleSortingDisabled()
+      ->setColumnSelectDisabled()
+      // Row actions and formatters need the id and other columns that are not shown.
+      ->setAdditionalSelects($this->builder()->getModel()->getTable() . '.*');
+  }
+
   public function booted(): void
   {
-    if ($this->shouldRestoreStateFromCookie()) {
-      $this->restoreStateFromCookie();
-    }
+    parent::booted();
 
-    // Always persist once during the initial request to keep cookie up to date
-    $this->persistStateToCookie();
+    if (! $this->stateRestored) {
+      $this->restoreState();
+      $this->stateRestored = true;
+    }
   }
 
   /**
-   * Persist when relevant properties change.
+   * Runs at the end of every request, so the cookie always matches the table.
    */
-  public function updated($name, $value): void
+  public function dehydrate(): void
   {
-    $pageName = $this->pageName();
-    $isFilters = substr($name, 0, 7) === 'filters';
-    $isPerPage = $name === 'perPage';
-    $isPage = $name === $pageName;
-    $isSorts = $name === 'sorts';
+    $filters = $this->getAppliedFiltersWithValues();
 
-    if ($isFilters || $isPerPage || $isPage || $isSorts) {
-      $this->persistStateToCookie();
-    }
-  }
-
-  /*
-    * Override resetFilters to persist after resetting.
-    */
-  public function resetFilters(): void
-  {
-    parent::resetFilters();
-    $this->persistStateToCookie();
-  }
-
-  /**
-   * Override setPage to persist after changing page.
-   */
-  public function setPage($page, $pageName = 'page')
-  {
-    parent::setPage($page, $pageName);
-    $this->persistStateToCookie();
-  }
-
-  /**
-   * Determine if we should attempt to restore from cookie.
-   * Default: only when there are no query parameters present.
-   */
-  protected function shouldRestoreStateFromCookie(): bool
-  {
-    return empty(request()->query());
-  }
-
-  /**
-   * Save configured state to cookie as JSON.
-   */
-  protected function persistStateToCookie(): void
-  {
-    $state = [];
-
-    if (in_array('filters', $this->persistedStateKeys, true)) {
-      $filters = method_exists($this, 'getFilters') ? $this->getFilters() : ($this->filters ?? []);
-      // Drop cleared/empty filter values so cookie doesn't retain them
-      if (is_array($filters)) {
-        $filters = $this->sanitizeFilters($filters);
-      }
-      $state['filters'] = $filters;
+    if (($search = $this->getSearch()) !== null && $search !== '') {
+      $filters['search'] = $search;
     }
 
-    if (in_array('perPage', $this->persistedStateKeys, true) && property_exists($this, 'perPage')) {
-      $state['perPage'] = $this->perPage;
-    }
-
-    if (in_array('page', $this->persistedStateKeys, true)) {
-      $state['page'] = $this->{$this->pageName()} ?? 1;
-    }
-
-    if (in_array('sorts', $this->persistedStateKeys, true) && property_exists($this, 'sorts')) {
-      $state['sorts'] = $this->sorts;
-    }
-
-    Cookie::queue($this->getCookieKey(), json_encode($state), 0);
+    Cookie::queue($this->getCookieKey(), json_encode([
+      'filters' => $filters,
+      'perPage' => $this->perPage,
+      'page' => $this->{$this->getComputedPageName()} ?? 1,
+    ]), 0);
   }
 
-  /**
-   * Remove null/empty filter values recursively for clean persistence.
-   */
-  protected function sanitizeFilters(array $filters): array
+  protected function restoreState(): void
   {
-    $clean = [];
-    foreach ($filters as $key => $val) {
-      if (is_array($val)) {
-        $val = $this->sanitizeFilters($val);
-        if ($val === []) {
-          continue;
-        }
-      } else {
-        if ($val === null || $val === '' || $val === false) {
-          continue;
-        }
-      }
-      $clean[$key] = $val;
-    }
-    return $clean;
-  }
+    $this->restorePerPage(session($this->getTableName() . '-perPage'));
 
-  /**
-   * Restore the persisted state from cookie.
-   */
-  protected function restoreStateFromCookie(): void
-  {
-    $raw = Cookie::get($this->getCookieKey());
-    if (! $raw) {
+    if (! empty(request()->query())) {
       return;
     }
 
-    $data = json_decode($raw, true);
+    $data = json_decode((string) Cookie::get($this->getCookieKey()), true);
+
     if (! is_array($data)) {
       return;
     }
 
-    if (isset($data['filters']) && is_array($data['filters']) && in_array('filters', $this->persistedStateKeys, true)) {
-      $this->filters = array_merge($this->filters ?? [], $data['filters']);
-      if (method_exists($this, 'checkFilters')) {
-        $this->checkFilters();
+    foreach ($data['filters'] ?? [] as $key => $value) {
+      if ($key === 'search') {
+        $this->{$this->getTableName()}['search'] = $value;
+      } elseif ($this->getFilterByKey($key)) {
+        $this->setFilter($key, $value);
       }
     }
 
-    if (isset($data['perPage']) && in_array('perPage', $this->persistedStateKeys, true) && property_exists($this, 'perPage')) {
-      // Validate perPage against accepted values if available
-      if (property_exists($this, 'perPageAccepted')) {
-        if (in_array((int) $data['perPage'], $this->perPageAccepted, true)) {
-          $this->perPage = (int) $data['perPage'];
-        }
-      } else {
-        $this->perPage = (int) $data['perPage'];
-      }
-    }
+    $this->restorePerPage($data['perPage'] ?? null);
 
-    if (isset($data['sorts']) && in_array('sorts', $this->persistedStateKeys, true) && property_exists($this, 'sorts')) {
-      if (is_array($data['sorts'])) {
-        $this->sorts = $data['sorts'];
-      }
-    }
-
-    if (isset($data['page']) && in_array('page', $this->persistedStateKeys, true)) {
-      $pageNumber = max(1, (int) $data['page']);
-      $this->gotoPage($pageNumber);
+    if (isset($data['page'])) {
+      $this->setPage(max(1, (int) $data['page']), $this->getComputedPageName());
     }
   }
 
@@ -181,6 +90,7 @@ abstract class PersistentStateDataTable extends DataTableComponent
   {
     $base = class_basename(static::class);
     $context = $this->getCookieContextKey();
+
     return $context ? "datatable_state_{$base}_{$context}" : "datatable_state_{$base}";
   }
 

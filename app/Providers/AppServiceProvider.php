@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\Html\FormBuilder;
+use Illuminate\Validation\Rules\Password;
 use App\Support\Facades\Socialite;
 use App\Validation\Validator as AppValidator;
 use Illuminate\Foundation\AliasLoader;
@@ -10,6 +12,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
+use Opcodes\LogViewer\Facades\LogViewer;
 
 /**
  * Class AppServiceProvider.
@@ -23,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
    */
   public function register()
   {
+    // One instance per request so Form::model() and labels carry over to fields.
+    $this->app->singleton(FormBuilder::class);
+
     //
   }
 
@@ -42,6 +48,12 @@ class AppServiceProvider extends ServiceProvider
     Validator::resolver(function ($translator, $data, $rules, $messages, $customAttributes) {
       return new AppValidator($translator, $data, $rules, $messages, $customAttributes);
     });
+
+    // At least 8 characters and not in a known breach.
+    Password::defaults(fn() => Password::min(8)->uncompromised());
+
+    // Checked in every environment, on top of the route middleware.
+    LogViewer::auth(fn($request) => (bool) $request->user()?->hasAllAccess());
 
     // Email view namespace setup to support custom mail templates in resources/views/vendor/mail
     View::prependNamespace('mail', [resource_path('views/vendor/mail/html'), resource_path('views/vendor/mail/text')]);

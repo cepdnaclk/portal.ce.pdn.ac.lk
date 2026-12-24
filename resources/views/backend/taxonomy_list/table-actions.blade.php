@@ -1,0 +1,33 @@
+<div class="d-flex px-0 mt-0 mb-0">
+    <div class="btn-group me-3" role="group" aria-label="{{ __('Actions') }}">
+        {{-- History Button --}}
+        <a href="{{ route('dashboard.taxonomy-lists.history', $row) }}" class="btn btn-sm btn-info">
+            <i class="fa fa-clock" title="{{ __('History') }}"></i>
+        </a>
+
+        {{-- View Button --}}
+        <a href="{{ route('dashboard.taxonomy-lists.view', $row) }}" class="btn btn-sm btn-primary">
+            <i class="fa fa-eye" title="{{ __('Preview') }}"></i>
+        </a>
+    </div>
+
+    <!-- Manage Button -->
+    <div class="btn-group" role="group" aria-label="{{ __('Actions') }}">
+        @if ($logged_in_user->hasPermissionTo('user.access.taxonomy.list.editor'))
+            {{-- Manage List --}}
+            <a href="{{ route('dashboard.taxonomy-lists.manage', $row) }}" class="btn btn-sm btn-secondary">
+                <i class="fa fa-list" title="{{ __('Manage') }}"></i>
+            </a>
+
+            {{-- Edit --}}
+            <a href="{{ route('dashboard.taxonomy-lists.edit', $row) }}" class="btn btn-sm btn-warning">
+                <i class="fa fa-pencil" title="{{ __('Edit') }}"></i>
+            </a>
+
+            {{-- Delete --}}
+            <a href="{{ route('dashboard.taxonomy-lists.delete', $row) }}" class="btn btn-sm btn-danger">
+                <i class="fa fa-trash" title="{{ __('Delete') }}"></i>
+            </a>
+        @endif
+    </div>
+</div>
