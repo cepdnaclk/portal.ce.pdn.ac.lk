@@ -46,11 +46,11 @@ class CreateInventoryTables extends Migration
       $table->text('specifications')->nullable();
       $table->text('instructions')->nullable();
       $table->boolean('isElectrical')->default(false);
-      $table->float('powerRating')->nullable();
-      $table->float('width')->nullable();
-      $table->float('length')->nullable();
-      $table->float('height')->nullable();
-      $table->float('weight')->nullable();
+      $table->double('powerRating')->nullable();
+      $table->double('width')->nullable();
+      $table->double('length')->nullable();
+      $table->double('height')->nullable();
+      $table->double('weight')->nullable();
     });
   }
 
