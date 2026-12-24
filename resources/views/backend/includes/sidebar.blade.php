@@ -203,7 +203,7 @@
                 <ul class="c-sidebar-nav-dropdown-items">
                     @foreach (\App\Domains\Inventory\InventoryKind::KINDS as $kind => $meta)
                         <li class="c-sidebar-nav-item">
-                            <x-utils.link :href="route('dashboard.inventory.types.index', $kind)" class="c-sidebar-nav-link" :text="__($meta['label'])"
+                            <x-utils.link :href="route('dashboard.inventory.items.index', $kind)" class="c-sidebar-nav-link" :text="__($meta['label'])"
                                 :active="activeClass(
                                     request()->is('dashboard/inventory/' . $kind . '/*'),
                                     'c-active',

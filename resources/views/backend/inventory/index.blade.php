@@ -14,7 +14,7 @@
                     @foreach (\App\Domains\Inventory\InventoryKind::KINDS as $kind => $meta)
                         <x-backend.shortcut-card route="{{ route('dashboard.inventory.types.index', $kind) }}"
                             label="{{ __($meta['singular'] . ' Types') }}" />
-                        <x-backend.shortcut-card route="{{ url("dashboard/inventory/{$kind}/items") }}"
+                        <x-backend.shortcut-card route="{{ route('dashboard.inventory.items.index', $kind) }}"
                             label="{{ __($meta['singular'] . ' Items') }}" />
                     @endforeach
                 </div>

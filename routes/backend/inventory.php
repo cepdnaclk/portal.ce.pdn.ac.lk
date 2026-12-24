@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Inventory\InventoryKind;
+use App\Http\Controllers\Backend\InventoryItemController;
 use App\Http\Controllers\Backend\InventoryTypeController;
 use Illuminate\Support\Facades\Route;
 use Tabuna\Breadcrumbs\Trail;
@@ -19,60 +20,67 @@ Route::group([
         ->push(__('Inventory'), route('dashboard.inventory.index'));
     });
 
-  // Home > Inventory > {Kind} Types [> page]
-  $trailFor = function (Trail $trail, string $kind, ?string $page = null) {
-    $trail->push(__('Home'), route('dashboard.home'))
-      ->push(__('Inventory'), route('dashboard.inventory.index'))
-      ->push(__(InventoryKind::get($kind)['singular'] . ' Types'), route('dashboard.inventory.types.index', $kind));
+  $sections = [
+    'types' => ['Types', InventoryTypeController::class],
+    'items' => ['Items', InventoryItemController::class],
+  ];
 
-    if ($page) {
-      $trail->push(__($page));
-    }
-  };
+  foreach ($sections as $section => [$suffix, $controller]) {
+    // Home > Inventory > {Kind} Types|Items [> page]
+    $trailFor = function (Trail $trail, string $kind, ?string $page = null) use ($section, $suffix) {
+      $trail->push(__('Home'), route('dashboard.home'))
+        ->push(__('Inventory'), route('dashboard.inventory.index'))
+        ->push(__(InventoryKind::get($kind)['singular'] . ' ' . $suffix), route("dashboard.inventory.{$section}.index", $kind));
 
-  Route::group(['prefix' => 'inventory/{kind}/types'], function () use ($trailFor) {
+      if ($page) {
+        $trail->push(__($page));
+      }
+    };
 
-    Route::get('/', [InventoryTypeController::class, 'index'])
-      ->name('inventory.types.index')
-      ->breadcrumbs(function (Trail $trail, $kind) use ($trailFor) {
-        $trailFor($trail, $kind);
-      });
+    Route::group(['prefix' => "inventory/{kind}/{$section}"], function () use ($section, $controller, $trailFor) {
 
-    Route::get('/{id}', [InventoryTypeController::class, 'show'])
-      ->name('inventory.types.show')
-      ->breadcrumbs(function (Trail $trail, $kind, $id) use ($trailFor) {
-        $trailFor($trail, $kind, 'View');
-      });
-
-    // Only Editors have access to these functionalities
-    Route::group(['middleware' => ['permission:user.access.inventory.editor']], function () use ($trailFor) {
-
-      Route::get('/create', [InventoryTypeController::class, 'create'])
-        ->name('inventory.types.create')
+      Route::get('/', [$controller, 'index'])
+        ->name("inventory.{$section}.index")
         ->breadcrumbs(function (Trail $trail, $kind) use ($trailFor) {
-          $trailFor($trail, $kind, 'Create');
+          $trailFor($trail, $kind);
         });
 
-      Route::post('/', [InventoryTypeController::class, 'store'])
-        ->name('inventory.types.store');
-
-      Route::get('/edit/{id}', [InventoryTypeController::class, 'edit'])
-        ->name('inventory.types.edit')
+      Route::get('/{id}', [$controller, 'show'])
+        ->name("inventory.{$section}.show")
         ->breadcrumbs(function (Trail $trail, $kind, $id) use ($trailFor) {
-          $trailFor($trail, $kind, 'Edit');
+          $trailFor($trail, $kind, 'View');
         });
 
-      Route::put('/{id}', [InventoryTypeController::class, 'update'])
-        ->name('inventory.types.update');
+      // Only Editors have access to these functionalities
+      Route::group(['middleware' => ['permission:user.access.inventory.editor']], function () use ($section, $controller, $trailFor) {
 
-      Route::get('/delete/{id}', [InventoryTypeController::class, 'delete'])
-        ->name('inventory.types.delete')
-        ->breadcrumbs(function (Trail $trail, $kind, $id) use ($trailFor) {
-          $trailFor($trail, $kind, 'Delete');
-        });
+        Route::get('/create', [$controller, 'create'])
+          ->name("inventory.{$section}.create")
+          ->breadcrumbs(function (Trail $trail, $kind) use ($trailFor) {
+            $trailFor($trail, $kind, 'Create');
+          });
 
-      Route::delete('/{id}', [InventoryTypeController::class, 'destroy'])
-        ->name('inventory.types.destroy');
+        Route::post('/', [$controller, 'store'])
+          ->name("inventory.{$section}.store");
+
+        Route::get('/edit/{id}', [$controller, 'edit'])
+          ->name("inventory.{$section}.edit")
+          ->breadcrumbs(function (Trail $trail, $kind, $id) use ($trailFor) {
+            $trailFor($trail, $kind, 'Edit');
+          });
+
+        Route::put('/{id}', [$controller, 'update'])
+          ->name("inventory.{$section}.update");
+
+        Route::get('/delete/{id}', [$controller, 'delete'])
+          ->name("inventory.{$section}.delete")
+          ->breadcrumbs(function (Trail $trail, $kind, $id) use ($trailFor) {
+            $trailFor($trail, $kind, 'Delete');
+          });
+
+        Route::delete('/{id}', [$controller, 'destroy'])
+          ->name("inventory.{$section}.destroy");
+      });
     });
-  });
+  }
 });
