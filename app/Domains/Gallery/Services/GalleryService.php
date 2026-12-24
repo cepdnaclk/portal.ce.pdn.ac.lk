@@ -8,7 +8,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Encoders\AutoEncoder;
+use Intervention\Image\ImageManager;
 
 class GalleryService
 {
@@ -149,7 +150,7 @@ class GalleryService
     }
 
     $originalContent = $disk->get($originalPath);
-    $image = Image::make($originalContent);
+    $image = ImageManager::gd()->read($originalContent);
 
     foreach (config('gallery.sizes', []) as $sizeName => $config) {
       $width = $config['width'];
@@ -159,16 +160,13 @@ class GalleryService
       $resizedImage = clone $image;
 
       if ($aspectRatio) {
-        $resizedImage->resize($width, $height, function ($constraint) {
-          $constraint->aspectRatio();
-          $constraint->upsize();
-        });
+        $resizedImage->scaleDown($width, $height);
       } else {
-        $resizedImage->fit($width, $height);
+        $resizedImage->cover($width, $height);
       }
 
       $sizePath = $galleryImage->getSizePath($sizeName);
-      $disk->put($sizePath, (string) $resizedImage->encode());
+      $disk->put($sizePath, (string) $resizedImage->encode(new AutoEncoder(quality: 90)));
     }
   }
 
