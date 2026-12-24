@@ -1,3 +1,7 @@
+@php
+    use App\Helpers\DescriptionHelper;
+@endphp
+
 <x-livewire-tables::table.cell>
     {{ $row->title }}
 </x-livewire-tables::table.cell>
@@ -8,10 +12,13 @@
 
 <x-livewire-tables::table.cell>
     <div>
-        @if (strlen($row->description) > 250)
-            {{ mb_substr(strip_tags($row->description), 0, 250) }}...
+        @php
+            $desc = DescriptionHelper::process($row->description);
+        @endphp
+        @if (mb_strlen($desc) > 250)
+            {{ mb_substr($desc, 0, 250) }}...
         @else
-            {{ strip_tags($row->description) }}
+            {{ $desc }}
         @endif
     </div>
     <br />
@@ -19,7 +26,11 @@
 </x-livewire-tables::table.cell>
 
 <x-livewire-tables::table.cell>
-    @include('components.backend.enabled_toggle')
+    @include('components.backend.enabled-toggle')
+</x-livewire-tables::table.cell>
+
+<x-livewire-tables::table.cell>
+    {{ $row->tenant?->name ?? '-' }}
 </x-livewire-tables::table.cell>
 
 <x-livewire-tables::table.cell>
@@ -41,7 +52,7 @@
 </x-livewire-tables::table.cell>
 
 <x-livewire-tables::table.cell>
-    {{ App\Domains\Auth\Models\User::find($row->created_by)->name }}
+    {{ $row->author?->name ?? '-' }}
 </x-livewire-tables::table.cell>
 
 <x-livewire-tables::table.cell>
@@ -52,6 +63,9 @@
             </a>
             <a href="{{ route('dashboard.event.edit', $row) }}" class="btn btn-info"><i class="fa fa-pencil"
                     title="Edit"></i>
+            </a>
+            <a href="{{ route('dashboard.event.gallery.index', $row) }}" class="btn btn-secondary">
+                <i class="fa fa-picture-o" title="Edit Gallery"></i>
             </a>
             <a href="{{ route('dashboard.event.delete', $row) }}" class="btn btn-danger"><i class="fa fa-trash"
                     title="Delete"></i>

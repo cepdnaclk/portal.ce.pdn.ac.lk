@@ -50,6 +50,23 @@
 
                         </div>
 
+                        <!-- Tenant -->
+                        <div class="row">
+                            {!! Form::label('tenant_id', 'Tenant*', ['class' => 'col-form-label']) !!}
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-12">
+                                {!! Form::select('tenant_id', $tenants->pluck('name', 'id'), $selectedTenantId, [
+                                    'class' => 'form-select',
+                                    'required' => true,
+                                    'placeholder' => '',
+                                ]) !!}
+                                @error('tenant_id')
+                                    <strong class="text-danger">{{ $message }}</strong>
+                                @enderror
+                            </div>
+                        </div>
+
                         <!-- Taxonomy Description -->
                         <div class="row">
                             {!! Form::label('description', 'Taxonomy Description*', ['class' => 'col-form-label']) !!}
@@ -91,14 +108,14 @@
                 <div class="card">
                     <div class="card-body">
                         <h5 class="card-title" style="text-align: left; text-decoration: none;">Properties</h5>
-                        <x-backend.taxonomy_property_adder />
+                        <x-backend.taxonomy-property-adder />
                         {!! Form::hidden('properties', '', ['x-model' => 'JSON.stringify(properties)']) !!}
                     </div>
                 </div>
             </x-slot>
 
             <x-slot name="footer">
-                {!! Form::submit('Create', ['class' => 'btn btn-primary btn-w-150 float-right']) !!}
+                {!! Form::submit('Create', ['class' => 'btn btn-primary btn-w-150 float-end']) !!}
             </x-slot>
 
         </x-backend.card>

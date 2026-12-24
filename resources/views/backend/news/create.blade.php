@@ -29,6 +29,21 @@
                     </div>
                 </div>
 
+                <!-- Tenant -->
+                <div class="form-group row">
+                    {!! Form::label('tenant_id', 'Tenant*', ['class' => 'col-md-2 col-form-label']) !!}
+                    <div class="col-md-10">
+                        {!! Form::select('tenant_id', $tenants->pluck('name', 'id'), $selectedTenantId, [
+                            'class' => 'form-select',
+                            'required' => true,
+                            'placeholder' => '',
+                        ]) !!}
+                        @error('tenant_id')
+                            <strong class="text-danger">{{ $message }}</strong>
+                        @enderror
+                    </div>
+                </div>
+
                 <!-- Published At -->
                 <div class="form-group row">
                     {!! Form::label('published_at', 'Publish at*', ['class' => 'col-md-2 col-form-label']) !!}
@@ -45,7 +60,7 @@
                     {!! Form::label('url', 'URL*', ['class' => 'col-md-2 col-form-label']) !!}
                     <div class="col-md-10">
                         <div class="d-inline-flex align-items-center flex-nowrap w-100">
-                            <span class="me-2" id="url_hint">https://www.ce.pdn.ac.lk/news/{yyyy-mm-dd}-</span>
+                            <span class="me-2" id="url_hint">/news/{yyyy-mm-dd}-</span>
                             <span class="flex-grow-1"> {!! Form::text('url', '', ['class' => 'form-control']) !!}</span>
                         </div>
                         @error('url')
@@ -65,30 +80,6 @@
                             @error('description')
                                 <strong class="text-danger">{{ $message }}</strong>
                             @enderror
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Image -->
-                <div class="form-group row" x-data="{
-                    imagePreview: null,
-                    updatePreview(event) {
-                        const file = event.target.files[0];
-                        const reader = new FileReader();
-                        reader.onload = (e) => { this.imagePreview = e.target.result; };
-                        if (file) reader.readAsDataURL(file);
-                    }
-                }">
-                    {!! Form::label('image', 'Image', ['class' => 'col-md-2 col-form-label']) !!}
-                    <div class="col-md-10">
-                        {!! Form::file('image', ['accept' => 'image/*', 'x-on:change' => 'updatePreview($event)']) !!}
-                        @error('image')
-                            <strong class="text-danger">{{ $message }}</strong>
-                        @enderror
-
-                        <div x-show="imagePreview" style="margin-top: 10px;">
-                            <img x-bind:src="imagePreview" alt="Image Preview"
-                                style="max-width: 200px; max-height: 200px; object-fit: cover;" />
                         </div>
                     </div>
                 </div>
@@ -131,7 +122,7 @@
             </x-slot>
 
             <x-slot name="footer">
-                {!! Form::submit('Create', ['class' => 'btn btn-primary btn-w-150 float-right']) !!}
+                {!! Form::submit('Create', ['class' => 'btn btn-primary btn-w-150 float-end']) !!}
             </x-slot>
 
         </x-backend.card>
@@ -142,7 +133,7 @@
     <script>
         document.getElementById('published_at').addEventListener('change', function() {
             document.getElementById('url_hint').textContent =
-                `https://www.ce.pdn.ac.lk/news/${this.value ?? 'yyyy-mm-dd'}-`;
+                `/news/${this.value ?? 'yyyy-mm-dd'}-`;
         });
     </script>
 

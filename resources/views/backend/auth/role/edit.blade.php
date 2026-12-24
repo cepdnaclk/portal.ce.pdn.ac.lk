@@ -40,12 +40,14 @@
                         </div>
                     </div><!--form-group-->
 
+                    @include('backend.auth.includes.tenants')
+
                     @include('backend.auth.includes.permissions')
                 </div>
             </x-slot>
 
             <x-slot name="footer">
-                <button class="btn btn-sm btn-primary float-right" type="submit">@lang('Update Role')</button>
+                <button class="btn btn-sm btn-primary float-end" type="submit">@lang('Update Role')</button>
             </x-slot>
         </x-backend.card>
     </x-forms.patch>

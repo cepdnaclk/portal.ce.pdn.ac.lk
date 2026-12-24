@@ -10,6 +10,8 @@ Internal and Public web service provider of the Department of Computer Engineeri
 
 ## Useful Commands and Instructions
 
+For contributor onboarding and coding standards, see the [Repository Guidelines](AGENTS.md).
+
 You need to install WAMP or XAMP server and run it before following commands.
 Please make sure you already created a Database and a Database User Account.
 
@@ -36,6 +38,10 @@ composer update
 // Prepare the database
 php artisan migrate
 ```
+
+#### Content author attribution
+
+News, Events, and Articles now track attribution via `author_id` (added in the 2026-02-07 migration). Run `php artisan migrate` after pulling the latest changes.
 
 #### Prepare for the first run
 
@@ -67,6 +73,34 @@ php artisan serve --host=0.0.0.0 --port=8000
 // To work with Vue components, you need to run this in parallel (can use `npm` as well, but recommended to use `pnpm` here)
 pnpm run watch
 ```
+
+#### Tenants (multi-site content)
+
+- Define tenants in `config/tenants.php` with `slug`, `name`, `url`, `description`.
+- The `default` tenant slug controls the content returned by v1 APIs.
+
+#### Backups (DB + Assets + Google Drive)
+
+Use the `portal:backup` command to export the MySQL database, zip assets, and upload artifacts to Google Drive with a Service Account.
+
+```bash
+php artisan portal:backup
+```
+
+Configuration is documented in `docs/features/backups.md` and `config/google-services.php`.
+
+- Seed tenants from config with:
+
+```bash
+php artisan db:seed --class=Database\\Seeders\\TenantSeeder
+```
+
+##### API examples (v2 tenant-aware APIs)
+
+- News: `GET /api/news/v2/{tenant_slug}`
+- Articles: `GET /api/articles/v2/{tenant_slug}`
+- Events: `GET /api/events/v2/{tenant_slug}`
+- For unknown tenant slugs, v2 returns `404 Tenant not found`.
 
 #### Cache and optimization
 

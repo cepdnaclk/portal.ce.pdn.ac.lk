@@ -30,6 +30,36 @@
                     </div>
                 </div>
 
+                <!-- Tenant -->
+                <div class="form-group row">
+                    {!! Form::label('tenant_id', 'Tenant*', ['class' => 'col-md-2 col-form-label']) !!}
+                    <div class="col-md-10">
+                        {!! Form::select('tenant_id', $tenants->pluck('name', 'id'), $selectedTenantId, [
+                            'class' => 'form-select',
+                            'required' => true,
+                            'placeholder' => '',
+                        ]) !!}
+                        @error('tenant_id')
+                            <strong class="text-danger">{{ $message }}</strong>
+                        @enderror
+                    </div>
+                </div>
+
+                <!-- Author -->
+                <div class="form-group row">
+                    {!! Form::label('author_id', 'Author*', ['class' => 'col-md-2 col-form-label']) !!}
+                    <div class="col-md-10">
+                        {!! Form::select('author_id', $authorOptions, $news->author_id ?? $news->created_by, [
+                            'class' => 'form-select',
+                            'required' => true,
+                            'placeholder' => '',
+                        ]) !!}
+                        @error('author_id')
+                            <strong class="text-danger">{{ $message }}</strong>
+                        @enderror
+                    </div>
+                </div>
+
                 <!-- Published At -->
                 <div class="form-group row">
                     {!! Form::label('published_at', 'Publish at*', ['class' => 'col-md-2 col-form-label']) !!}
@@ -46,8 +76,7 @@
                     {!! Form::label('url', 'URL*', ['class' => 'col-md-2 col-form-label']) !!}
                     <div class="col-md-10">
                         <div class="d-inline-flex align-items-center flex-nowrap w-100">
-                            <span class="me-2"
-                                id="url_hint">https://www.ce.pdn.ac.lk/news/{{ $news->published_at }}-&nbsp;</span>
+                            <span class="me-2" id="url_hint">/news/{{ $news->published_at }}-&nbsp;</span>
                             <span class="flex-grow-1">{!! Form::text('url', $news->url, ['class' => 'form-control', 'required' => true]) !!}</span>
                         </div>
                         @error('url')
@@ -71,30 +100,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Image -->
-                <div class="form-group row" x-data="{
-                    imagePreview: '{{ $news->thumbURL() }}',
-                    updatePreview(event) {
-                        const file = event.target.files[0];
-                        const reader = new FileReader();
-                        reader.onload = (e) => { this.imagePreview = e.target.result; };
-                        if (file) reader.readAsDataURL(file);
-                    }
-                }">
-                    {!! Form::label('image', 'Image', ['class' => 'col-md-2 col-form-label']) !!}
-                    <div class="col-md-10">
-                        <div>
-                            {!! Form::file('image', ['accept' => 'image/*', 'x-on:change' => 'updatePreview($event)']) !!}
-                            @error('image')
-                                <strong class="text-danger">{{ $message }}</strong>
-                            @enderror
-                        </div>
-                        <img class="mt-3" x-bind:src="imagePreview" alt="Image preview"
-                            style="max-width: 150px; max-height: 150px; object-fit: cover;" />
-                    </div>
-                </div>
-
 
                 <!-- Enabled -->
                 <div class="form-group row">
@@ -133,7 +138,13 @@
             </x-slot>
 
             <x-slot name="footer">
-                {!! Form::submit('Update', ['class' => 'btn btn-primary btn-w-150 float-right', 'id' => 'submit-button']) !!}
+                {!! Form::submit('Update', ['class' => 'btn btn-primary btn-w-150 float-end ms-2', 'id' => 'submit-button']) !!}
+                @if (config('gallery.enabled'))
+                    <a href="{{ route('dashboard.news.gallery.index', $news) }}"
+                        class="btn btn-secondary btn-w-150  float-end">
+                        <i class="fas fa-images me-2"></i> Manage Gallery
+                    </a>
+                @endif
             </x-slot>
 
         </x-backend.card>
@@ -143,7 +154,7 @@
     <script>
         document.getElementById('published_at').addEventListener('change', function() {
             document.getElementById('url_hint').textContent =
-                `https://www.ce.pdn.ac.lk/news/${this.value ?? 'yyyy-mm-dd'}-`;
+                `/news/${this.value ?? 'yyyy-mm-dd'}-`;
         });
     </script>
 @endsection

@@ -22,7 +22,8 @@ Homestead.yaml
 Homestead.json
 /.vagrant
 .phpunit.result.cache
- 
+.php-cs-fixer.cache
+
 package-lock.json
 
 /.idea
@@ -30,3 +31,8 @@ _ide_helper.php
 .phpstorm.meta.php
 
 .DS_Store
+
+# Backup Directory
+backups/*
+
+.php-cs-fixer.cache

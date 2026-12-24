@@ -33,6 +33,36 @@
                     @enderror
                 </div>
 
+                <!-- Tenant -->
+                <div class="form-group row">
+                    {!! Form::label('tenant_id', 'Tenant*', ['class' => 'col-md-2 col-form-label']) !!}
+                    <div class="col-md-10">
+                        {!! Form::select('tenant_id', $tenants->pluck('name', 'id'), $selectedTenantId, [
+                            'class' => 'form-select',
+                            'required' => true,
+                            'placeholder' => '',
+                        ]) !!}
+                        @error('tenant_id')
+                            <strong class="text-danger">{{ $message }}</strong>
+                        @enderror
+                    </div>
+                </div>
+
+                <!-- Author -->
+                <div class="form-group row">
+                    {!! Form::label('author_id', 'Author*', ['class' => 'col-md-2 col-form-label']) !!}
+                    <div class="col-md-10">
+                        {!! Form::select('author_id', $authorOptions, $event->author_id ?? $event->created_by, [
+                            'class' => 'form-select',
+                            'required' => true,
+                            'placeholder' => '',
+                        ]) !!}
+                        @error('author_id')
+                            <strong class="text-danger">{{ $message }}</strong>
+                        @enderror
+                    </div>
+                </div>
+
                 <!-- Published At -->
                 <div class="form-group row">
                     {!! Form::label('published_at', 'Publish at*', ['class' => 'col-md-2 col-form-label']) !!}
@@ -49,8 +79,7 @@
                     {!! Form::label('url', 'URL*', ['class' => 'col-md-2 col-form-label']) !!}
                     <div class="col-md-10">
                         <div class="d-inline-flex align-items-center flex-nowrap w-100">
-                            <span class="me-2"
-                                id="url_hint">https://ce.pdn.ac.lk/events/{{ $event->published_at }}-&nbsp;</span>
+                            <span class="me-2" id="url_hint">/events/{{ $event->published_at }}-&nbsp;</span>
                             <span class="flex-grow-1"> {!! Form::text('url', $event->url, ['class' => 'form-control', 'required' => true]) !!}</span>
                         </div>
                         @error('url')
@@ -60,7 +89,17 @@
                 </div>
 
                 <!-- Event Type (Dropdown with Checkboxes) -->
-                <x-backend.dropdown_checkbox :selected="$event->event_type ?? []" :options-map="\App\Domains\Event\Models\Event::eventTypeMap()" />
+                <div class="form-group row">
+                    {!! Form::label('event_type', 'Event Type*', ['class' => 'col-md-2 col-form-label']) !!}
+                    <div class="col-md-10">
+                        <x-backend.dropdown-checkbox :selected="$event->event_type ?? []" :options-map="\App\Domains\ContentManagement\Models\Event::eventTypeMap()">
+                            <x-backend.taxonomy-tooltip
+                                edit-url="{{ route('dashboard.taxonomy.term.alias', ['code' => 'events']) }}"
+                                placement="auto">
+                            </x-backend.taxonomy-tooltip>
+                        </x-backend.dropdown-checkbox>
+                    </div>
+                </div>
 
                 <!-- Description -->
                 <div class="form-group row">
@@ -76,36 +115,14 @@
                     </div>
                 </div>
 
-                <!-- Image -->
-                <div class="form-group row" x-data="{
-                    imagePreview: '{{ $event->thumbURL() }}',
-                    updatePreview(event) {
-                        const file = event.target.files[0];
-                        const reader = new FileReader();
-                        reader.onload = (e) => { this.imagePreview = e.target.result; };
-                        if (file) reader.readAsDataURL(file);
-                    }
-                }">
-                    {!! Form::label('image', 'Image', ['class' => 'col-md-2 col-form-label']) !!}
-                    <div class="col-md-10">
-                        <div>
-                            {!! Form::file('image', ['accept' => 'image/*', 'x-on:change' => 'updatePreview($event)']) !!}
-                            @error('image')
-                                <strong class="text-danger">{{ $message }}</strong>
-                            @enderror
-                        </div>
-                        <img class="mt-3" x-bind:src="imagePreview" alt="Image preview"
-                            style="max-width: 150px; max-height: 150px; object-fit: cover;" />
-                    </div>
-                </div>
-
                 <!-- Enabled -->
                 <div class="form-group row">
                     {!! Form::label('enabled', 'Enabled', ['class' => 'col-md-2 form-check-label']) !!}
 
                     <div class="col-md-4 form-check form-switch mx-4">
-                        <input type="checkbox" id="checkEnable" name="enabled" value={{ $event->enable ? 'checked' : '""' }}
-                            class="form-check-input checkbox-lg" {{ $event->enabled == 1 ? 'checked' : '' }} />
+                        <input type="checkbox" id="checkEnable" name="enabled"
+                            value={{ $event->enable ? 'checked' : '""' }} class="form-check-input checkbox-lg"
+                            {{ $event->enabled == 1 ? 'checked' : '' }} />
                         <label class="form-check-label" for="checkEnable">&nbsp;</label>
                         @error('enabled')
                             <strong class="text-danger">{{ $message }}</strong>
@@ -158,7 +175,7 @@
                     </div>
                 </div>
 
-                <!-- Dnd time -->
+                <!-- End time -->
                 <div class="form-group row">
                     {!! Form::label('end_at', 'End Time', ['class' => 'col-md-2 col-form-label']) !!}
                     <div class="col-md-4">
@@ -190,7 +207,13 @@
                 </div>
             </x-slot>
             <x-slot name="footer">
-                {!! Form::submit('Update', ['class' => 'btn btn-primary btn-w-150 float-right']) !!}
+                {!! Form::submit('Update', ['class' => 'btn btn-primary btn-w-150 float-end ms-2', 'id' => 'submit-button']) !!}
+                @if (config('gallery.enabled'))
+                    <a href="{{ route('dashboard.event.gallery.index', $event) }}"
+                        class="btn btn-secondary btn-w-150  float-end">
+                        <i class="fas fa-images me-2"></i> Manage Gallery
+                    </a>
+                @endif
             </x-slot>
 
         </x-backend.card>
@@ -200,7 +223,7 @@
     <script>
         document.getElementById('published_at').addEventListener('change', function() {
             document.getElementById('url_hint').textContent =
-                `https://www.ce.pdn.ac.lk/events/${this.value.toLowerCase() ?? 'yyyy-mm-dd'}-`;
+                `/events/${this.value.toLowerCase() ?? 'yyyy-mm-dd'}-`;
         });
     </script>
 @endsection
