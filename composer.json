@@ -10,7 +10,6 @@
   "license": "MIT",
   "require": {
     "php": "^7.4|^8.0",
-    "arcanedev/log-viewer": "8.x",
     "darkghosthunter/laraguard": "^3.0",
     "doctrine/dbal": "*",
     "fruitcake/laravel-cors": "^3.0",
@@ -29,10 +28,11 @@
     "laravelcollective/html": "^6.4",
     "livewire/livewire": "^2.0",
     "marvinlabs/laravel-discord-logger": "^1.4",
+    "opcodesio/log-viewer": "^3.24",
     "rappasoft/laravel-livewire-tables": "^1.0",
     "rappasoft/lockout": "^3.0",
     "spatie/laravel-activitylog": "^4.9.1",
-    "spatie/laravel-permission": "^5.10",
+    "spatie/laravel-permission": "^6.25",
     "tabuna/breadcrumbs": "^2.2",
     "tinymce/tinymce": "^8.5.1"
   },

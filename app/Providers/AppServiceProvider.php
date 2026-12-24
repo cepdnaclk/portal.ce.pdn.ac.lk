@@ -10,6 +10,7 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\View;
+use Opcodes\LogViewer\Facades\LogViewer;
 
 /**
  * Class AppServiceProvider.
@@ -42,6 +43,9 @@ class AppServiceProvider extends ServiceProvider
     Validator::resolver(function ($translator, $data, $rules, $messages, $customAttributes) {
       return new AppValidator($translator, $data, $rules, $messages, $customAttributes);
     });
+
+    // Checked in every environment, on top of the route middleware.
+    LogViewer::auth(fn($request) => (bool) $request->user()?->hasAllAccess());
 
     // Email view namespace setup to support custom mail templates in resources/views/vendor/mail
     View::prependNamespace('mail', [resource_path('views/vendor/mail/html'), resource_path('views/vendor/mail/text')]);

@@ -166,7 +166,7 @@
                         icon="fa-address-card" color="info" />
                     <x-backend.shortcut-card route="{{ route('dashboard.tenants.index') }}" label="Tenants"
                         icon="fa-building" color="warning" />
-                    <x-backend.shortcut-card route="{{ route('log-viewer::logs.list') }}" label="Logs" icon="fa-list"
+                    <x-backend.shortcut-card route="{{ route('log-viewer.index') }}" label="Logs" icon="fa-list"
                         color="secondary" />
                 </div>
             </x-slot>
