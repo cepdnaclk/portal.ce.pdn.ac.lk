@@ -17,6 +17,19 @@ updates:
               dependency-type: 'production'
           dev:
               dependency-type: 'development'
+      ignore:
+          # laravel-mix 6 fails to build with webpack 5.106 and later
+          - dependency-name: 'webpack'
+            versions: ['>=5.106']
+          # Major upgrades that need a code migration first
+          - dependency-name: 'vue'
+            update-types: ['version-update:semver-major']
+          - dependency-name: 'vue-loader'
+            update-types: ['version-update:semver-major']
+          - dependency-name: 'jquery'
+            update-types: ['version-update:semver-major']
+          - dependency-name: '@coreui/coreui'
+            update-types: ['version-update:semver-major']
 
     # Maintain dependencies for Composer
     - package-ecosystem: 'composer'

@@ -16,7 +16,7 @@
     "fruitcake/laravel-cors": "^3.0",
     "google/apiclient": "^2.0",
     "guzzlehttp/guzzle": "^7.0.1",
-    "intervention/image": "^2.6",
+    "intervention/image": "^3.10.2",
     "jamesmills/laravel-timezone": "^1.9",
     "jfcherng/php-diff": "^6.16",
     "lab404/laravel-impersonate": "^1.6",
