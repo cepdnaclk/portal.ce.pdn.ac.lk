@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Inventory;
 
 use App\Domains\Inventory\InventoryKind;
+use App\Domains\Inventory\Models\InventoryItem;
+use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 
 /**
@@ -21,6 +23,8 @@ class ItemRequest extends TypeRequest
       // IDs overlap between kinds, so check this kind's own type table
       'type_id' => ['required', 'integer', Rule::exists((new $kind['type'])->getTable(), 'id')],
       'thumb' => self::THUMB_RULES,
+      'locations' => 'nullable|array',
+      'locations.*' => 'integer|distinct|exists:inventory_locations,id',
     ];
 
     foreach ($kind['item']::fields() as $name => $field) {
@@ -28,5 +32,21 @@ class ItemRequest extends TypeRequest
     }
 
     return $rules;
+  }
+
+  public function payload(): array
+  {
+    // Not a column. syncLocations() saves it.
+    return Arr::except(parent::payload(), 'locations');
+  }
+
+  /**
+   * A request without the key keeps the links. An empty value removes them all.
+   */
+  public function syncLocations(InventoryItem $item): void
+  {
+    if ($this->has('locations')) {
+      $item->locations()->sync($this->validated()['locations'] ?? []);
+    }
   }
 }

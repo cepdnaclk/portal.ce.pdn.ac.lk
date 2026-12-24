@@ -40,6 +40,15 @@
                         @endforeach
                     </dd>
 
+                    @if ($item->locations->isNotEmpty())
+                        <dt class="col-sm-3">@lang('Locations')</dt>
+                        <dd class="col-sm-9">
+                            @foreach (collect(\App\Domains\Inventory\Models\InventoryLocation::fullTitleList())->only($item->locations->modelKeys())->sort() as $path)
+                                <div>{{ $path }}</div>
+                            @endforeach
+                        </dd>
+                    @endif
+
                     {{-- The price is not public --}}
                     @foreach (\Illuminate\Support\Arr::except($item::fields(), 'price') as $name => $field)
                         @php($value = $item->$name)

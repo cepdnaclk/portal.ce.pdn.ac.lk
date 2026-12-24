@@ -77,6 +77,34 @@
                     </div>
                 @endforeach
 
+                <fieldset class="form-group row">
+                    <legend class="col-md-2 col-form-label">@lang('Locations')</legend>
+                    <div class="col-md-10">
+                        {{-- Sends an empty value when nothing is ticked. Plain input: Form::hidden would repeat the old value --}}
+                        <input type="hidden" name="locations" value="">
+
+                        @php($ticked = (array) old('locations', $item->locations->modelKeys()))
+                        <div class="overflow-auto" style="max-height: 15rem;">
+                            @forelse ($locations as $id => $path)
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" name="locations[]"
+                                        value="{{ $id }}" id="location-{{ $id }}" {{ in_array($id, $ticked) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="location-{{ $id }}">{{ $path }}</label>
+                                </div>
+                            @empty
+                                <a href="{{ route('dashboard.inventory.locations.create') }}">@lang('No locations yet')</a>
+                            @endforelse
+                        </div>
+
+                        @error('locations')
+                            <strong>{{ $message }}</strong>
+                        @enderror
+                        @error('locations.*')
+                            <strong>{{ $message }}</strong>
+                        @enderror
+                    </div>
+                </fieldset>
+
                 <div class="form-group row">
                     {!! Form::label('thumb', __('Image'), ['class' => 'col-md-2 col-form-label']) !!}
                     <div class="col-md-10">

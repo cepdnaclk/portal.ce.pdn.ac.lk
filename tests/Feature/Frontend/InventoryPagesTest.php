@@ -6,6 +6,7 @@ use App\Domains\Auth\Models\User;
 use App\Domains\Inventory\InventoryKind;
 use App\Domains\Inventory\Models\ComponentItem;
 use App\Domains\Inventory\Models\ComponentType;
+use App\Domains\Inventory\Models\InventoryLocation;
 use Tests\TestCase;
 
 class InventoryPagesTest extends TestCase
@@ -101,5 +102,16 @@ class InventoryPagesTest extends TestCase
     $this->get($url)->assertDontSee($edit);
     $this->loginAsInventoryManager();
     $this->get($url)->assertSee($edit);
+  }
+
+  public function test_a_guest_sees_full_location_paths()
+  {
+    $lab = InventoryLocation::factory()->create(['title' => 'Lab']);
+    $rack = InventoryLocation::factory()->create(['title' => 'Rack', 'parent_id' => $lab->id]);
+    [$placed, $loose] = ComponentItem::factory()->count(2)->create();
+    $placed->locations()->attach($rack);
+
+    $this->get("/inventory/components/item/{$placed->id}")->assertOk()->assertSee('Lab &gt; Rack', false);
+    $this->get("/inventory/components/item/{$loose->id}")->assertOk()->assertDontSee('Locations');
   }
 }
