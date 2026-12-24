@@ -10,6 +10,14 @@
     </x-livewire-tables::table.cell>
 
     <x-livewire-tables::table.cell>
+        @forelse ($row->scopes ?? [] as $scope)
+            <span class="badge bg-info">{{ __(App\Domains\Email\Models\PortalApp::SCOPES[$scope] ?? $scope) }}</span>
+        @empty
+            <span class="text-muted">@lang('None')</span>
+        @endforelse
+    </x-livewire-tables::table.cell>
+
+    <x-livewire-tables::table.cell>
         <div>@lang('Active'): {{ $row->active_keys_count ?? 0 }}</div>
         <div>@lang('Expired'): {{ $row->expired_keys_count ?? 0 }}</div>
         <div>@lang('Revoked'): {{ $row->revoked_keys_count ?? 0 }}</div>

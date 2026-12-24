@@ -7,6 +7,7 @@ use App\Domains\Email\Models\PortalApp;
 use App\Http\Controllers\Controller;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PortalAppsController extends Controller
 {
@@ -29,14 +30,25 @@ class PortalAppsController extends Controller
     $data = $request->validate([
       'name' => ['required', 'string', 'max:255'],
       'status' => ['nullable', 'in:active,revoked'],
-    ]);
+    ] + $this->scopeRules());
 
     $data['status'] = $data['status'] ?? PortalApp::STATUS_ACTIVE;
 
-    PortalApp::create($data);
+    PortalApp::create($data + ['scopes' => []]);
 
     return redirect()->route('dashboard.services.apps')
       ->withFlashSuccess('Portal app created.');
+  }
+
+  public function updateScopes(Request $request, PortalApp $portalApp)
+  {
+    $data = $request->validate($this->scopeRules());
+
+    // No box ticked sends nothing, which means no access
+    $portalApp->update(['scopes' => $data['scopes'] ?? []]);
+
+    return redirect()->route('dashboard.services.apps.keys', $portalApp)
+      ->withFlashSuccess('Scopes updated.');
   }
 
   public function generateKey(Request $request, PortalApp $portalApp)
@@ -73,5 +85,13 @@ class PortalAppsController extends Controller
 
     return redirect()->route('dashboard.services.apps')
       ->withFlashSuccess('Portal app deleted.');
+  }
+
+  private function scopeRules(): array
+  {
+    return [
+      'scopes' => ['nullable', 'array'],
+      'scopes.*' => [Rule::in(array_keys(PortalApp::SCOPES))],
+    ];
   }
 }

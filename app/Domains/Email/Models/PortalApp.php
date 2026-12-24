@@ -14,14 +14,25 @@ class PortalApp extends Model
   public const STATUS_ACTIVE = 'active';
   public const STATUS_REVOKED = 'revoked';
 
+  /**
+   * Services an app's API keys may use. To add one, list it here
+   * and protect its routes with the 'api.key:{scope}' middleware.
+   */
+  public const SCOPES = [
+    'email' => 'Email',
+    'inventory' => 'Inventory',
+  ];
+
   protected $table = 'portal_apps';
 
   protected $fillable = [
     'name',
     'status',
+    'scopes',
   ];
 
   protected $casts = [
+    'scopes' => 'array',
     'created_at' => 'datetime',
     'updated_at' => 'datetime',
   ];
@@ -29,6 +40,11 @@ class PortalApp extends Model
   protected $keyType = 'string';
   public $incrementing = false;
   protected $uuidName = 'id';
+
+  public function hasScope(string $scope): bool
+  {
+    return in_array($scope, $this->scopes ?? [], true);
+  }
 
   public function apiKeys()
   {

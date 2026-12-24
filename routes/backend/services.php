@@ -33,6 +33,9 @@ Route::group(['middleware' => ['permission:user.access.services.apps']], functio
         ->push(__('Keys'));
     });
 
+  Route::put('services/apps/{portalApp}/scopes', [PortalAppsController::class, 'updateScopes'])
+    ->name('services.apps.scopes');
+
   Route::post('services/apps/{portalApp}/keys', [PortalAppsController::class, 'generateKey'])
     ->name('services.apps.keys.generate');
 

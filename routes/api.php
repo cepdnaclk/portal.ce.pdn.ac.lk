@@ -59,7 +59,7 @@ Route::group(['prefix' => 'taxonomy/v1/', 'as' => 'api.taxonomy.'], function () 
 });
 
 
-// Inventory (Public to read, App Management API key to write)
+// Inventory (Public to read, App Management API key with the inventory scope to write)
 Route::group([
   'prefix' => 'inventory/v1/{kind}',
   'as' => 'api.inventory.',
@@ -70,7 +70,7 @@ Route::group([
   Route::get('/items', [InventoryItemApiController::class, 'index'])->name('items.index');
   Route::get('/items/{id}', [InventoryItemApiController::class, 'show'])->name('items.show');
 
-  Route::group(['middleware' => ['api.key']], function () {
+  Route::group(['middleware' => ['api.key:inventory']], function () {
     Route::post('/types', [InventoryTypeApiController::class, 'store'])->name('types.store');
     Route::put('/types/{id}', [InventoryTypeApiController::class, 'update'])->name('types.update');
     Route::delete('/types/{id}', [InventoryTypeApiController::class, 'destroy'])->name('types.destroy');
@@ -81,7 +81,7 @@ Route::group([
 });
 
 // Email Service (Protected by API Key and Rate Limiting)
-Route::group(['prefix' => 'email/v1', 'as' => 'api.email.', 'middleware' => ['api.key', 'throttle:email-service']], function () {
+Route::group(['prefix' => 'email/v1', 'as' => 'api.email.', 'middleware' => ['api.key:email', 'throttle:email-service']], function () {
   Route::post('/send', [EmailApiController::class, 'send'])->name('send');
   Route::get('/history', [EmailApiController::class, 'history'])->name('history');
 });

@@ -25,6 +25,7 @@ class PortalAppTable extends PersistentStateDataTable
         ->sortable(),
       Column::make(__('Status'), 'status')
         ->sortable(),
+      Column::make(__('Scopes')),
       Column::make(__('API Keys')),
       Column::make(__('Actions')),
     ];

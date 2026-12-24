@@ -35,6 +35,15 @@
                         </span>
                     </div>
                 </div>
+
+                <div class="row g-3 align-items-center">
+                    <div class="col-2">
+                        <span class="col-form-label">@lang('Scopes')</span>
+                    </div>
+                    <div class="col-auto">
+                        @include('backend.portal-apps.scope-checkboxes', ['selected' => old('scopes', [])])
+                    </div>
+                </div>
             </x-slot>
             <x-slot name="footer">
                 <button class="btn btn-primary btn-w-150 float-end ms-2" type="submit">

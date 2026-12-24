@@ -25,7 +25,7 @@ class InventoryWriteApiTest extends TestCase
   /** @return array [ApiKey, plain key] */
   private function key(?\DateTimeInterface $expiresAt = null): array
   {
-    return ApiKey::issue(PortalApp::create(['name' => 'Inventory App', 'status' => PortalApp::STATUS_ACTIVE]), $expiresAt);
+    return ApiKey::issue(PortalApp::create(['name' => 'Inventory App', 'status' => PortalApp::STATUS_ACTIVE, 'scopes' => ['inventory']]), $expiresAt);
   }
 
   /** Sends the next requests with a valid key. */
@@ -75,8 +75,12 @@ class InventoryWriteApiTest extends TestCase
     $item = ComponentItem::factory()->create(['title' => 'Untouched']);
     $base = '/api/inventory/v1/components';
     $requests = [
-      ['post', "{$base}/types"], ['put', "{$base}/types/{$item->type_id}"], ['delete', "{$base}/types/{$item->type_id}"],
-      ['post', "{$base}/items"], ['put', "{$base}/items/{$item->id}"], ['delete', "{$base}/items/{$item->id}"],
+      ['post', "{$base}/types"],
+      ['put', "{$base}/types/{$item->type_id}"],
+      ['delete', "{$base}/types/{$item->type_id}"],
+      ['post', "{$base}/items"],
+      ['put', "{$base}/items/{$item->id}"],
+      ['delete', "{$base}/items/{$item->id}"],
     ];
 
     foreach ($requests as [$method, $url]) {

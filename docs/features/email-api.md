@@ -9,7 +9,8 @@ The email service lets internal systems send emails via a Portal App and API key
 Portal Apps are managed from the backend:
 
 - Navigate to **Services > Apps > App Management** (`dashboard.services.apps`).
-- Use **Create New App** to save the app name.
+- Use **Create New App** to save the app name and tick its **Scopes**. Sending email needs the `Email` scope.
+- Scopes can be changed later on the app's **Keys** page, and apply to all its keys at once.
 - The app is created in `portal_apps` with an `active` or `revoked` status (active by default).
 
 ## How to create an API key
@@ -80,6 +81,7 @@ API access:
 - Requests require the `X-API-KEY` header.
 - Keys are rejected if revoked or expired.
 - The Portal App must be `active`.
+- The Portal App must have the `email` scope, otherwise the API answers `403`.
 - The email API is rate-limited via the `email-service` limiter (60 emails per minute).
 
 ## Email sender configuration
