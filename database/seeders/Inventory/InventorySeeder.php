@@ -19,13 +19,15 @@ class InventorySeeder extends Seeder
     ConsumableItemSeeder::class,
     EquipmentTypeSeeder::class,
     EquipmentItemSeeder::class,
+    LocationSeeder::class,
+    ItemLocationSeeder::class,
   ];
 
   public function run()
   {
     // Fixed IDs would collide with, or attach to, records that are already there
-    foreach (['component', 'consumable', 'equipment'] as $kind) {
-      if (DB::table("{$kind}_types")->exists()) {
+    foreach (['component_types', 'consumable_types', 'equipment_types', 'inventory_locations'] as $table) {
+      if (DB::table($table)->exists()) {
         optional($this->command)->warn('Inventory is not empty, nothing seeded.');
 
         return;
