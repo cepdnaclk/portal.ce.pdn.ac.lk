@@ -797,19 +797,19 @@
           "brand": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255,
+            "maxLength": 191,
             "description": "Present for: components, equipment."
           },
           "productCode": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255,
+            "maxLength": 191,
             "description": "Present for: components, equipment."
           },
           "formFactor": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255,
+            "maxLength": 191,
             "description": "Present for: consumables."
           },
           "description": {
@@ -910,12 +910,12 @@
         "properties": {
           "title": {
             "type": "string",
-            "maxLength": 255
+            "maxLength": 191
           },
           "subtitle": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255
+            "maxLength": 191
           },
           "description": {
             "type": "string",
@@ -937,12 +937,12 @@
         "properties": {
           "title": {
             "type": "string",
-            "maxLength": 255
+            "maxLength": 191
           },
           "subtitle": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255
+            "maxLength": 191
           },
           "description": {
             "type": "string",
@@ -969,7 +969,7 @@
         "properties": {
           "title": {
             "type": "string",
-            "maxLength": 255
+            "maxLength": 191
           },
           "type_id": {
             "type": "integer",
@@ -978,19 +978,19 @@
           "brand": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255,
+            "maxLength": 191,
             "description": "Present for: components, equipment."
           },
           "productCode": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255,
+            "maxLength": 191,
             "description": "Present for: components, equipment."
           },
           "formFactor": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255,
+            "maxLength": 191,
             "description": "Present for: consumables."
           },
           "description": {
@@ -1092,7 +1092,7 @@
         "properties": {
           "title": {
             "type": "string",
-            "maxLength": 255
+            "maxLength": 191
           },
           "type_id": {
             "type": "integer",
@@ -1101,19 +1101,19 @@
           "brand": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255,
+            "maxLength": 191,
             "description": "Present for: components, equipment."
           },
           "productCode": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255,
+            "maxLength": 191,
             "description": "Present for: components, equipment."
           },
           "formFactor": {
             "type": "string",
             "nullable": true,
-            "maxLength": 255,
+            "maxLength": 191,
             "description": "Present for: consumables."
           },
           "description": {

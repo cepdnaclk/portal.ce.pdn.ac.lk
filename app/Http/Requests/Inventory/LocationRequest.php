@@ -31,7 +31,7 @@ class LocationRequest extends FormRequest
 
     return [
       'title' => [
-        'required', 'string', 'max:255',
+        'required', 'string', 'max:191',
         Rule::unique('inventory_locations', 'title')->where('parent_id', $parentId)->ignore($location),
       ],
       'parent_id' => $parentRules,

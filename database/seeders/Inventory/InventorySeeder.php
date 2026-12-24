@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\DB;
  */
 class InventorySeeder extends Seeder
 {
+  public const NOT_EMPTY = 'Inventory is not empty, nothing seeded.';
+
   private const SEEDERS = [
     ComponentTypeSeeder::class,
     ConsumableTypeSeeder::class,
@@ -25,15 +27,24 @@ class InventorySeeder extends Seeder
 
   public function run()
   {
-    // Fixed IDs would collide with, or attach to, records that are already there
-    foreach (['component_types', 'consumable_types', 'equipment_types', 'inventory_locations'] as $table) {
-      if (DB::table($table)->exists()) {
-        optional($this->command)->warn('Inventory is not empty, nothing seeded.');
+    if (! self::isEmpty()) {
+      optional($this->command)->warn(self::NOT_EMPTY);
 
-        return;
-      }
+      return;
     }
 
     $this->call(self::SEEDERS);
+  }
+
+  /** Fixed IDs would collide with, or attach to, records that are already there */
+  public static function isEmpty(): bool
+  {
+    foreach (['component_types', 'consumable_types', 'equipment_types', 'inventory_locations'] as $table) {
+      if (DB::table($table)->exists()) {
+        return false;
+      }
+    }
+
+    return true;
   }
 }

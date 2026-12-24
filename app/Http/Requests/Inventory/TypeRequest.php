@@ -32,8 +32,8 @@ class TypeRequest extends FormRequest
     }
 
     return [
-      'title' => 'required|string|max:255',
-      'subtitle' => 'nullable|string|max:255',
+      'title' => 'required|string|max:191',
+      'subtitle' => 'nullable|string|max:191',
       'description' => 'nullable|string|max:16000',
       'parent_id' => $parentRules,
       'thumb' => self::THUMB_RULES,

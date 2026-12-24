@@ -19,7 +19,7 @@ class ItemRequest extends TypeRequest
     $kind = InventoryKind::get($this->route('kind'));
 
     $rules = [
-      'title' => 'required|string|max:255',
+      'title' => 'required|string|max:191',
       // IDs overlap between kinds, so check this kind's own type table
       'type_id' => ['required', 'integer', Rule::exists((new $kind['type'])->getTable(), 'id')],
       'thumb' => self::THUMB_RULES,
@@ -29,6 +29,12 @@ class ItemRequest extends TypeRequest
 
     foreach ($kind['item']::fields() as $name => $field) {
       $rules[$name] = $field['rules'];
+
+      // Imported links were never validated. Keeping one as it is must not block other changes.
+      if ($field['input'] === 'url' && $this->route('id')
+        && $this->input($name) === optional($kind['item']::find($this->route('id')))->$name) {
+        $rules[$name] = 'nullable|string|max:2048';
+      }
     }
 
     return $rules;

@@ -49,6 +49,12 @@ class SeedInventory extends Command
       return 1;
     }
 
+    if (! InventorySeeder::isEmpty()) {
+      $this->error(InventorySeeder::NOT_EMPTY);
+
+      return 1;
+    }
+
     // Images first: the seeder keeps a path only when the file is already there
     if ($images !== null) {
       $this->copyImages($images);

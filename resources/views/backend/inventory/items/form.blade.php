@@ -23,7 +23,7 @@
                 <div class="form-group row">
                     {!! Form::label('title', __('Title') . '*', ['class' => 'col-md-2 col-form-label']) !!}
                     <div class="col-md-10">
-                        {!! Form::text('title', null, ['class' => 'form-control', 'required' => true, 'maxlength' => 255]) !!}
+                        {!! Form::text('title', null, ['class' => 'form-control', 'required' => true, 'maxlength' => 191]) !!}
                         @error('title')
                             <strong>{{ $message }}</strong>
                         @enderror
@@ -64,11 +64,16 @@
                                 @break
 
                                 @case('url')
-                                    {!! Form::url($name, null, ['class' => 'form-control']) !!}
+                                    {{-- The browser blocks an imported non-URL value in a url input --}}
+                                    @if (validator([$name => $item->$name], [$name => 'nullable|url'])->passes())
+                                        {!! Form::url($name, null, ['class' => 'form-control']) !!}
+                                    @else
+                                        {!! Form::text($name, null, ['class' => 'form-control']) !!}
+                                    @endif
                                 @break
 
                                 @default
-                                    {!! Form::text($name, null, ['class' => 'form-control', 'maxlength' => 255]) !!}
+                                    {!! Form::text($name, null, ['class' => 'form-control', 'maxlength' => 191]) !!}
                             @endswitch
                             @error($name)
                                 <strong>{{ $message }}</strong>

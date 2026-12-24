@@ -262,4 +262,14 @@ class InventoryItemTest extends TestCase
       ->assertSee('href="' . route('dashboard.inventory.locations.show', $rack->id) . '"', false)
       ->assertSee('Lab &gt; Rack', false);
   }
+
+  public function test_an_imported_non_url_datasheet_is_a_text_input()
+  {
+    $this->loginAsAdmin();
+    $item = \App\Domains\Inventory\Models\ComponentItem::factory()->create(['datasheet' => 'www.ti.com/x.pdf']);
+
+    $html = $this->get("/dashboard/inventory/components/items/edit/{$item->id}")->assertOk()->getContent();
+
+    $this->assertMatchesRegularExpression('/<input[^>]*name="datasheet"[^>]*type="text"/', $html);
+  }
 }

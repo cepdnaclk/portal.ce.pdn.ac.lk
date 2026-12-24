@@ -15,10 +15,13 @@ class InventoryTypeApiController extends Controller
     $request->validate(['search' => 'nullable|string|max:255']);
 
     $types = InventoryKind::get($kind)['type']::with('parent.parent')
-      ->when($request->query('search'), function ($query, $term) {
-        $query->where(function ($query) use ($term) {
+      ->when($request->query('search') !== null, function ($query) use ($request) {
+        // Escaped as in InventoryItem::scopeSearch, so % and _ match themselves
+        $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $request->query('search')) . '%';
+
+        $query->where(function ($query) use ($like) {
           foreach (['title', 'subtitle', 'description'] as $column) {
-            $query->orWhere($column, 'like', "%{$term}%");
+            $query->orWhereRaw("{$column} like ? escape '!'", [$like]);
           }
         });
       })

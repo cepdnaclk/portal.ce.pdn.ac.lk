@@ -23,7 +23,7 @@
                 <div class="form-group row">
                     {!! Form::label('title', __('Title') . '*', ['class' => 'col-md-2 col-form-label']) !!}
                     <div class="col-md-10">
-                        {!! Form::text('title', null, ['class' => 'form-control', 'required' => true, 'maxlength' => 255]) !!}
+                        {!! Form::text('title', null, ['class' => 'form-control', 'required' => true, 'maxlength' => 191]) !!}
                         @error('title')
                             <strong>{{ $message }}</strong>
                         @enderror
@@ -33,7 +33,7 @@
                 <div class="form-group row">
                     {!! Form::label('subtitle', __('Subtitle'), ['class' => 'col-md-2 col-form-label']) !!}
                     <div class="col-md-10">
-                        {!! Form::text('subtitle', null, ['class' => 'form-control', 'maxlength' => 255]) !!}
+                        {!! Form::text('subtitle', null, ['class' => 'form-control', 'maxlength' => 191]) !!}
                         @error('subtitle')
                             <strong>{{ $message }}</strong>
                         @enderror

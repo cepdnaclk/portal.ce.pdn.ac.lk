@@ -37,7 +37,7 @@ abstract class InventoryItem extends Model
   ];
 
   const RULES = [
-    'text' => 'nullable|string|max:255',
+    'text' => 'nullable|string|max:191',
     'textarea' => 'nullable|string|max:16000',
     'url' => 'nullable|url|max:2048',
     'checkbox' => 'sometimes|boolean',

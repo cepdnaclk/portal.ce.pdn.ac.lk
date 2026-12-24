@@ -18,11 +18,11 @@ class InventoryItemApiController extends Controller
     ]);
 
     $items = InventoryKind::get($kind)['item']::with('type.parent.parent', 'locations.parent.parent')
-      ->when($request->query('search'), function ($query, $term) {
-        $query->search($term);
+      ->when($request->query('search') !== null, function ($query) use ($request) {
+        $query->search($request->query('search'));
       })
-      ->when($request->query('type'), function ($query, $typeId) {
-        $query->where('type_id', $typeId);
+      ->when($request->query('type') !== null, function ($query) use ($request) {
+        $query->where('type_id', $request->query('type'));
       })
       ->orderBy('id')
       ->paginate(20)
