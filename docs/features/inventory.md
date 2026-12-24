@@ -4,6 +4,8 @@
 
 - The inventory lists the department's components, consumables and equipment. These are the three **kinds**.
 - Each kind has a tree of categories (**types**) and the **items** in them.
+- **Locations** say where items are stored. They form one tree (room, rack, drawer) shared by every kind.
+- Anyone can search the items, and see where each one is.
 - Staff manage both in the dashboard. Anyone can browse them on the public pages and read them over the API.
 - Other systems can write to the inventory over the API with an App Management API key.
 
@@ -24,7 +26,15 @@
 - Each item model declares its fields in `fields()`. Forms, pages, validation, search and the API all read that list.
 - Inventory codes are built from IDs: `EQ/11` for a type and `EQ/11/1001` for an item. Type IDs start at 10 and item IDs at 1000.
 - A type that has items or child types cannot be deleted.
-- Changes are recorded in the activity log.
+- Changes are recorded in the activity log. Changes to which items are at a location are not.
+
+### Locations
+
+- Model `InventoryLocation`, table `inventory_locations`: `title`, `parent_id`.
+- `inventory_item_locations` links a location to an item of any kind by class name and ID (`item_type`, `item_id`). An item keeps its locations when it moves to another type.
+- An item can be in several locations. Choose them with the checkboxes in the item form.
+- Names are unique inside the same parent. A location cannot be moved under itself or its sub-locations.
+- A location that has items or sub-locations cannot be deleted. Deleting an item removes its links.
 
 ## Images
 
@@ -52,13 +62,21 @@ Dashboard (`{kind}` is `components`, `consumables` or `equipment`):
 - `/dashboard/inventory`
 - `/dashboard/inventory/{kind}/types` (also `/create`, `/{id}`, `/edit/{id}`, `/delete/{id}`)
 - `/dashboard/inventory/{kind}/items` (also `/create`, `/{id}`, `/edit/{id}`, `/delete/{id}`)
+- `/dashboard/inventory/locations` (also `/create`, `/{id}`, `/edit/{id}`, `/delete/{id}`). The `/{id}` page lists the items there, sub-locations included.
 
 Public, no login. The intranet home page links to them:
 
 - `/inventory/{kind}`: top categories
 - `/inventory/{kind}/all`: all items
 - `/inventory/{kind}/category/{id}`: one category
-- `/inventory/{kind}/item/{id}`: one item
+- `/inventory/{kind}/item/{id}`: one item, with its locations
+- `/inventory/search?keywords=`: search every kind. Add `kind=` for one kind.
+
+### Search
+
+- The search box is on the intranet home page, the category and item list pages, and the search page.
+- Every word must appear in the title or a text field of the item, in any order. `%` and `_` are plain characters. Inventory codes, prices and locations are not searched.
+- Without `kind`, each kind shows its first 12 matches and a "View all" link. With `kind`, 36 per page.
 
 ## API
 
@@ -77,6 +95,15 @@ Full schema: [inventory.json](../api/inventory.json). Base path: `/api/inventory
 | `PUT /items/{id}` | Replace an item | Yes |
 | `DELETE /items/{id}` | Delete an item | Yes |
 
+Locations are read only. Base path: `/api/inventory/v1`.
+
+| Method and path | Purpose | API key |
+| --- | --- | --- |
+| `GET /locations` | List locations with their full `path`. Query: `page` | No |
+| `GET /locations/{id}` | One location, with the `items` there and in its sub-locations | No |
+
+- Items in every response have a `locations` list of `id`, `title` and `path`.
+- `search` on items needs every word, in any order.
 - Lists return 20 rows per page. `type` matches that category only, not its sub categories.
 - `price` is returned only to requests with a valid `X-API-KEY` that has the `inventory` scope. Public responses leave it out.
 
@@ -97,6 +124,7 @@ curl -X POST https://portal.ce.pdn.ac.lk/api/inventory/v1/components/types \
 ### Updating and images
 
 - `PUT` replaces the record. A text or number field that is left out is cleared, and `isElectrical` becomes false. Leaving out `parent_id` moves a type to the top level.
+- `locations` is the exception: a `PUT` without it keeps the item's locations. Send an array of location IDs to replace them, or `[]` to remove all. In form data, send `locations[]` for each ID, or an empty `locations` to remove all.
 - The image is kept unless a new one is sent.
 - PHP does not read files from a `PUT` request. To send an image, use a multipart `POST` with `_method=PUT`:
 
@@ -130,4 +158,4 @@ There is no import command. When writing the SQL:
 
 ## Sample Data
 
-`php artisan inventory:seed --images=/path/to/old/public/img` loads sample rows for development. Do not use it before a real data merge.
+`php artisan inventory:seed --images=/path/to/old/public/img` loads sample rows for development, including equipment locations. It does nothing if the inventory already has types or locations. Do not use it before a real data merge.

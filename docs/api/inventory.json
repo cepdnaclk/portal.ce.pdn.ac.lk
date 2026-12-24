@@ -286,7 +286,7 @@
               "type": "string",
               "maxLength": 255
             },
-            "description": "Matches title and text fields."
+            "description": "Every word must appear in the title or a text field, in any order."
           },
           {
             "name": "type",
@@ -463,7 +463,7 @@
             }
           }
         },
-        "description": "Fields left out are cleared. The image is kept unless one is sent. To send an image, use a multipart POST to this URL with _method=PUT.",
+        "description": "Fields left out are cleared. The image is kept unless one is sent, and locations are kept unless the field is sent. To send an image, use a multipart POST to this URL with _method=PUT.",
         "responses": {
           "200": {
             "description": "Updated",
@@ -516,6 +516,91 @@
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          }
+        }
+      }
+    },
+    "/locations": {
+      "get": {
+        "summary": "List locations",
+        "tags": [
+          "Locations"
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "20 rows per page."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Paginated list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Location"
+                      }
+                    },
+                    "links": {
+                      "$ref": "#/components/schemas/PaginationLinks"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/TooMany"
+          }
+        }
+      }
+    },
+    "/locations/{id}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Id"
+        }
+      ],
+      "get": {
+        "summary": "Get one location and its items",
+        "tags": [
+          "Locations"
+        ],
+        "responses": {
+          "200": {
+            "description": "Location",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/LocationDetail"
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
@@ -701,6 +786,12 @@
               "title": {
                 "type": "string"
               }
+            }
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationSummary"
             }
           },
           "brand": {
@@ -980,6 +1071,15 @@
             "minimum": 0,
             "maximum": 99999999,
             "description": "Present for: all kinds; LKR."
+          },
+          "locations": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "integer"
+            },
+            "uniqueItems": true,
+            "description": "Location IDs. On update, leaving this out keeps the current locations. An empty array removes all."
           }
         },
         "required": [
@@ -1099,6 +1199,15 @@
             "type": "string",
             "format": "binary",
             "description": "jpg, png or gif, at most 2 MB and 2048x2048. Multipart only."
+          },
+          "locations": {
+            "type": "array",
+            "nullable": true,
+            "items": {
+              "type": "integer"
+            },
+            "uniqueItems": true,
+            "description": "Location IDs. On update, leaving this out keeps the current locations. Send each as locations[]. To remove all, send an empty locations field."
           }
         },
         "required": [
@@ -1162,6 +1271,98 @@
             "type": "string"
           }
         }
+      },
+      "LocationSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "example": "MakerSpace > Machine Room > Table A"
+          }
+        }
+      },
+      "Location": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "example": "MakerSpace > Machine Room > Table A"
+          },
+          "parent_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        }
+      },
+      "LocationItem": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "components",
+              "consumables",
+              "equipment"
+            ]
+          },
+          "id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string",
+            "example": "EQ/11/1001"
+          },
+          "title": {
+            "type": "string"
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LocationSummary"
+            }
+          }
+        }
+      },
+      "LocationDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Location"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "items": {
+                "type": "array",
+                "description": "Items here or in a sub-location. No prices.",
+                "items": {
+                  "$ref": "#/components/schemas/LocationItem"
+                }
+              }
+            }
+          }
+        ]
       }
     }
   }
