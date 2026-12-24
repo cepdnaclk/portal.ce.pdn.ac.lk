@@ -59,7 +59,7 @@ Route::group(['prefix' => 'taxonomy/v1/', 'as' => 'api.taxonomy.'], function () 
 });
 
 
-// Inventory (Public)
+// Inventory (Public to read, App Management API key to write)
 Route::group([
   'prefix' => 'inventory/v1/{kind}',
   'as' => 'api.inventory.',
@@ -69,6 +69,15 @@ Route::group([
   Route::get('/types/{id}', [InventoryTypeApiController::class, 'show'])->name('types.show');
   Route::get('/items', [InventoryItemApiController::class, 'index'])->name('items.index');
   Route::get('/items/{id}', [InventoryItemApiController::class, 'show'])->name('items.show');
+
+  Route::group(['middleware' => ['api.key']], function () {
+    Route::post('/types', [InventoryTypeApiController::class, 'store'])->name('types.store');
+    Route::put('/types/{id}', [InventoryTypeApiController::class, 'update'])->name('types.update');
+    Route::delete('/types/{id}', [InventoryTypeApiController::class, 'destroy'])->name('types.destroy');
+    Route::post('/items', [InventoryItemApiController::class, 'store'])->name('items.store');
+    Route::put('/items/{id}', [InventoryItemApiController::class, 'update'])->name('items.update');
+    Route::delete('/items/{id}', [InventoryItemApiController::class, 'destroy'])->name('items.destroy');
+  });
 });
 
 // Email Service (Protected by API Key and Rate Limiting)

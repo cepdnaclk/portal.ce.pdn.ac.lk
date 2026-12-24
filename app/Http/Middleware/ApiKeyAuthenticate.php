@@ -49,7 +49,7 @@ class ApiKeyAuthenticate
 
   protected function logFailure(Request $request, string $reason, ?string $hash = null): void
   {
-    Log::warning('Email API auth failed', [
+    Log::warning('API key auth failed', [
       'reason' => $reason,
       'ip' => $request->ip(),
       'user_agent' => $request->userAgent(),
