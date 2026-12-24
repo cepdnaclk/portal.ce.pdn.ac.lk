@@ -2,12 +2,12 @@
 
 namespace App\Domains\Auth\Http\Controllers\Frontend\Auth;
 
+use Illuminate\Validation\Rules\Password;
 use App\Domains\Auth\Services\UserService;
 use App\Rules\Captcha;
 use Illuminate\Foundation\Auth\RegistersUsers;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use LangleyFoxall\LaravelNISTPasswordRules\PasswordRules;
 use App\Rules\ValidateAsInternalEmail;
 
 /**
@@ -76,7 +76,7 @@ class RegisterController
     return Validator::make($data, [
       'name' => ['required', 'string', 'max:100'],
       'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users'), new ValidateAsInternalEmail()],
-      'password' => array_merge(['max:100'], PasswordRules::register($data['email'] ?? null)),
+      'password' => ['required', 'string', 'confirmed', 'max:100', Password::defaults()],
       'terms' => ['required', 'in:1'],
       'g-recaptcha-response' => ['required_if:captcha_status,true', new Captcha],
     ], [

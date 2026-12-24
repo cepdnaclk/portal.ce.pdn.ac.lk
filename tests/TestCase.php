@@ -9,6 +9,8 @@ use App\Domains\Tenant\Models\Tenant;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
+use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\Facades\Http;
 
 /**
  * Class TestCase.
@@ -27,6 +29,10 @@ abstract class TestCase extends BaseTestCase
   {
     parent::setUp();
 
+    // Never call the live breached-password service. swap() binds the factory
+    // into the container; Http::fake() alone does not reach the verifier.
+    $this->fakeBreachedPasswords('');
+
     $this->withoutMiddleware(RequirePassword::class);
     $this->withoutMiddleware(TwoFactorAuthenticationStatus::class);
   }
@@ -44,6 +50,13 @@ abstract class TestCase extends BaseTestCase
     }
 
     return parent::setUpTraits();
+  }
+
+  protected function fakeBreachedPasswords(string $body): void
+  {
+    $http = new HttpFactory();
+    $http->fake(['api.pwnedpasswords.com/*' => $http->response($body)]);
+    Http::swap($http);
   }
 
   protected function getAdminRole()

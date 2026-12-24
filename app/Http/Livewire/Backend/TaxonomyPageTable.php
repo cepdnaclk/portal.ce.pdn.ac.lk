@@ -6,9 +6,10 @@ use App\Support\Concerns\ResolvesAvailableTenants;
 use App\Domains\Taxonomy\Models\TaxonomyPage;
 use App\Domains\Taxonomy\Models\Taxonomy;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use App\Http\Livewire\Components\PersistentStateDataTable;
 use Rappasoft\LaravelLivewireTables\Views\Column;
-use Rappasoft\LaravelLivewireTables\Views\Filter;
+use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 class TaxonomyPageTable extends PersistentStateDataTable
 {
@@ -16,35 +17,40 @@ class TaxonomyPageTable extends PersistentStateDataTable
 
   protected string $tenantSortColumn = 'slug';
 
-  public array $perPageAccepted = [10, 25, 50, 100];
   public int $perPage = 25;
-  public bool $perPageAll = true;
-  public string $defaultSortColumn = 'created_at';
-  public string $defaultSortDirection = 'desc';
 
-  public function mount(): void
+  public function configure(): void
   {
-    $tenantIds = $this->getAvailableTenantIds();
-    if (count($tenantIds) === 1 && empty($this->filters['tenant'])) {
-      $this->filters['tenant'] = $tenantIds[0];
-    }
+    parent::configure();
+
+    $this->setPerPageAccepted([10, 25, 50, 100, -1])
+      ->setDefaultSort('created_at', 'desc');
   }
 
   public function columns(): array
   {
     return [
       Column::make('Slug', 'slug')->searchable()->sortable(),
-      Column::make('Taxonomy', 'taxonomy.name'),
-      Column::make('Tenant', 'tenant.name'),
-      Column::make('Created by', 'created_by')->sortable(),
-      Column::make('Updated by', 'updated_by')->sortable(),
+      Column::make('Taxonomy')
+        ->label(fn($row) => $row->taxonomy
+          ? new HtmlString('<a href="' . e(route('dashboard.taxonomy.terms.index', $row->taxonomy)) . '">' . e($row->taxonomy->name) . '</a>')
+          : '—'),
+      Column::make('Tenant')
+        ->label(fn($row) => $row->tenant?->name ?? 'N/A'),
+      Column::make('Created by', 'created_by')
+        ->sortable()
+        ->format(fn($value, $row) => $row->user_created->name ?? 'N/A'),
+      Column::make('Updated by', 'updated_by')
+        ->sortable()
+        ->format(fn($value, $row) => $row->user_updated->name ?? 'N/A'),
       Column::make('Created at', 'created_at')->sortable(),
       Column::make('Updated at', 'updated_at')->sortable(),
-      Column::make('Actions'),
+      Column::make('Actions')
+        ->label(fn($row) => view('backend.taxonomy_page.table-actions', ['row' => $row])),
     ];
   }
 
-  public function query(): Builder
+  public function builder(): Builder
   {
     $tenantIds = $this->getAvailableTenantIds();
 
@@ -57,9 +63,7 @@ class TaxonomyPageTable extends PersistentStateDataTable
       ->with('tenant')
       ->when(! auth()->user()?->hasAllAccess(), function ($query) use ($tenantIds) {
         $query->whereIn('tenant_id', $tenantIds);
-      })
-      ->when($this->getFilter('tenant'), fn($query, $tenantId) => $query->where('tenant_id', $tenantId))
-      ->when($this->getFilter('taxonomy_id'), fn($q, $id) => $q->where('taxonomy_id', $id));
+      });
   }
 
   public function filters(): array
@@ -73,17 +77,15 @@ class TaxonomyPageTable extends PersistentStateDataTable
     $filters = [];
 
     if ($tenants->count() > 1) {
-      $filters['tenant'] = Filter::make('Tenant')
-        ->select(['' => 'Any'] + $tenants->pluck('name', 'id')->toArray());
+      $filters[] = SelectFilter::make('Tenant')
+        ->options(['' => 'Any'] + $tenants->pluck('name', 'id')->toArray())
+        ->filter(fn(Builder $query, $value) => $query->where('tenant_id', $value));
     }
 
     return array_merge($filters, [
-      'taxonomy_id' => Filter::make('Taxonomy')->select($taxonomy)
+      SelectFilter::make('Taxonomy', 'taxonomy_id')
+        ->options($taxonomy)
+        ->filter(fn(Builder $query, $value) => $query->where('taxonomy_id', $value)),
     ]);
-  }
-
-  public function rowView(): string
-  {
-    return 'backend.taxonomy_page.index-table-row';
   }
 }

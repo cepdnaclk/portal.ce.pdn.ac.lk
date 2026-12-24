@@ -21,5 +21,10 @@
     "select": "<select class=\"form-select\" name=\"type\"><option value=\"\"></option><option value=\"a\">A &lt;1&gt;</option><option value=\"b\" selected=\"selected\">B</option></select>",
     "select collection": "<select class=\"form-select\" name=\"tenant_id\"><option value=\"1\">One</option><option value=\"2\" selected=\"selected\">Two</option></select>",
     "select multiple": "<select multiple name=\"types[]\"><option value=\"a\" selected=\"selected\">A</option><option value=\"b\">B</option><option value=\"c\" selected=\"selected\">C</option></select>",
+    "label gives fields an id": "<label for=\"title\">Title</label><input name=\"title\" type=\"text\" id=\"title\"><textarea name=\"title\" cols=\"50\" rows=\"10\" id=\"title\"></textarea><select id=\"title\" name=\"title\"><option value=\"a\">A</option></select><input name=\"title\" type=\"checkbox\" value=\"1\" id=\"title\"></form>",
+    "open get": "<form method=\"GET\" action=\"http://localhost/search\" accept-charset=\"UTF-8\">",
+    "select null with placeholder": "<select name=\"kind\"><option selected=\"selected\" value=\"\">Pick</option><option value=\"a\">A</option></select>",
+    "select int keys, string value": "<select name=\"version\"><option value=\"0\" selected=\"selected\">Old</option><option value=\"1\">New</option></select>",
+    "explicit value beats model": "<form method=\"POST\" action=\"http://localhost/t\" accept-charset=\"UTF-8\"><input name=\"_token\" type=\"hidden\" value=\"TOKEN\"><input name=\"name\" type=\"text\" value=\"explicit\"><input name=\"kind\" type=\"hidden\" value=\"b\"><input checked=\"checked\" name=\"name\" type=\"checkbox\" value=\"1\"><input checked=\"checked\" name=\"missing\" type=\"checkbox\" value=\"1\"><textarea name=\"name\" cols=\"50\" rows=\"10\">From &lt;model&gt;</textarea></form>",
     "submit": "<input class=\"btn btn-primary\" type=\"submit\" value=\"Create\">"
 }

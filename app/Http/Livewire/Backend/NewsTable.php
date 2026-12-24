@@ -5,58 +5,57 @@ namespace App\Http\Livewire\Backend;
 use App\Support\Concerns\ResolvesAvailableTenants;
 use App\Domains\ContentManagement\Models\News;
 use Illuminate\Database\Eloquent\Builder;
+use App\Http\Livewire\Components\FormatsContentColumns;
 use App\Http\Livewire\Components\PersistentStateDataTable;
 use Rappasoft\LaravelLivewireTables\Views\Column;
-use Rappasoft\LaravelLivewireTables\Views\Filter;
+use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 class NewsTable extends PersistentStateDataTable
 {
+  use FormatsContentColumns;
   use ResolvesAvailableTenants;
 
   protected string $tenantSortColumn = 'slug';
 
-  public array $perPageAccepted = [5, 10, 20, 50];
-  public bool $perPageAll = true;
   public int $perPage = 10;
 
-  public string $defaultSortColumn = 'published_at';
-  public string $defaultSortDirection = 'desc';
-
-  public function mount(): void
+  public function configure(): void
   {
-    $tenantIds = $this->getAvailableTenantIds();
-    if (count($tenantIds) === 1 && empty($this->filters['tenant'])) {
-      $this->filters['tenant'] = $tenantIds[0];
-    }
+    parent::configure();
+
+    $this->setPerPageAccepted([5, 10, 20, 50, -1])
+      ->setDefaultSort('published_at', 'desc');
   }
 
   public function columns(): array
   {
     return [
-      Column::make("Title", "title")
+      Column::make('Title', 'title')
         ->searchable(),
-      Column::make("Image", "image")->format(function (News $news) {
-        return $news->thumbURL();
-      }),
-      Column::make("Description", "description"),
-      Column::make("Enabled", "enabled")
+      Column::make('Image')
+        ->label(fn($row) => '<img class="mt-1" src="' . e($row->thumbURL()) . '" alt="Image" style="max-width: 200px; max-height: 200px;" />')
+        ->html(),
+      Column::make('Description')
+        ->label(fn($row) => $this->excerpt($row->description)),
+      Column::make('Enabled', 'enabled')
         ->sortable()
-        ->format(function (News $news) {
-          return view('backend.news.enabled-toggle', ['news' => $news]);
-        }),
-      Column::make("Tenant", "tenant.name"),
-      Column::make("Author", "author.name")
-        ->sortable()
-        ->searchable(),
-      Column::make("Published at", "published_at")
-        ->sortable()->format(function (News $news) {
-          return $news->published_at->format('yyyy-mm-dd');
-        }),
-      Column::make("Actions")
+        ->format(fn($value, $row) => view('components.backend.enabled-toggle', ['row' => $row])),
+      Column::make('Tenant')
+        ->label(fn($row) => $row->tenant?->name ?? '-'),
+      $this->authorColumn(),
+      Column::make('Published at', 'published_at')
+        ->sortable(),
+      Column::make('Actions')
+        ->label(fn($row) => view('backend.includes.partials.content-actions', [
+          'preview' => route('dashboard.news.preview', $row),
+          'edit' => route('dashboard.news.edit', $row),
+          'gallery' => route('dashboard.news.gallery.index', $row),
+          'delete' => route('dashboard.news.delete', $row),
+        ])),
     ];
   }
 
-  public function query(): Builder
+  public function builder(): Builder
   {
     $tenantIds = $this->getAvailableTenantIds();
 
@@ -70,19 +69,8 @@ class NewsTable extends PersistentStateDataTable
       ->when(!auth()->user()->hasAllAccess(), function ($query) use ($tenantIds) {
         $query->whereIn('tenant_id', $tenantIds);
       })
-      ->when($this->getFilter('tenant'), function ($query, $tenantId) {
-        $query->where('tenant_id', $tenantId);
-      })
-      ->when($this->getFilter('enabled') !== null, function ($query) {
-        $enabled = $this->getFilter('enabled');
-        if ($enabled === 1) {
-          $query->where('enabled', true);
-        } elseif ($enabled === 0) {
-          $query->where('enabled', false);
-        }
-      })->orderBy('published_at', 'desc');;
+      ->orderBy('published_at', 'desc');
   }
-
 
   public function toggleEnable($newsId)
   {
@@ -102,22 +90,19 @@ class NewsTable extends PersistentStateDataTable
     $filters = [];
 
     if ($tenants->count() > 1) {
-      $filters['tenant'] = Filter::make('Tenant')
-        ->select(['' => 'Any'] + $tenants->pluck('name', 'id')->toArray());
+      $filters[] = SelectFilter::make('Tenant')
+        ->options(['' => 'Any'] + $tenants->pluck('name', 'id')->toArray())
+        ->filter(fn(Builder $query, $value) => $query->where('tenant_id', $value));
     }
 
     return array_merge($filters, [
-      'enabled' => Filter::make('Enabled')
-        ->select([
+      SelectFilter::make('Enabled')
+        ->options([
           '' => 'Any',
           1 => 'Enabled',
           0 => 'Not Enabled',
-        ]),
+        ])
+        ->filter(fn(Builder $query, $value) => $query->where('enabled', (int) $value === 1)),
     ]);
-  }
-
-  public function rowView(): string
-  {
-    return 'backend.news.index-table-row';
   }
 }

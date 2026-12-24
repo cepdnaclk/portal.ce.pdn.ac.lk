@@ -37,17 +37,17 @@ class DataTablesTest extends TestCase
 
   private function search($table, string $term)
   {
-    return $table->set('filters.search', $term);
+    return $table->set('table.search', $term);
   }
 
   private function filter($table, string $name, $value)
   {
-    return $table->set("filters.{$name}", $value);
+    return $table->set("table.filters.{$name}", $value);
   }
 
   private function sort($table, string $field, string $direction)
   {
-    return $table->set('sorts', [$field => $direction]);
+    return $table->set('table.sorts', [$field => $direction]);
   }
 
   /**
@@ -103,7 +103,7 @@ class DataTablesTest extends TestCase
     $this->courses();
     $cookie = 'datatable_state_CourseTable';
 
-    Livewire::test(Tables\CourseTable::class)->set('filters.search', self::A)->set('perPage', 50);
+    Livewire::test(Tables\CourseTable::class)->set('table.search', self::A)->set('perPage', 50);
 
     $saved = app('cookie')->queued($cookie)->getValue();
     $this->assertSame(self::A, json_decode($saved, true)['filters']['search']);
@@ -113,6 +113,49 @@ class DataTablesTest extends TestCase
 
     // A later visit to the list page applies the saved search.
     $this->withCookie($cookie, $saved)->get(route('dashboard.courses.index'))
+      ->assertSee(self::A)
+      ->assertDontSee(self::B);
+  }
+
+  /** @test */
+  public function the_dashboard_course_link_filters_the_table()
+  {
+    $this->loginAsAdmin();
+    $this->courses();
+    $link = route('dashboard.courses.index') . '?table[filters][academic_program]=undergraduate&table[filters][version]=1';
+
+    $this->get(route('dashboard.home'))->assertSee($link);
+
+    $this->get($link)->assertSee(self::A)->assertDontSee(self::B);
+  }
+
+  /**
+   * All tables share the page size session key, so a size another table offers
+   * must not undo the user's choice here.
+   *
+   * @dataProvider tablesOutsideTheBaseClass
+   * @test
+   */
+  public function the_chosen_page_size_is_kept(string $class)
+  {
+    $this->loginAsAdmin();
+    session(['table-perPage' => 20]);
+
+    Livewire::test($class)->set('perPage', 100)->assertSet('perPage', 100);
+  }
+
+  public function tablesOutsideTheBaseClass(): array
+  {
+    return [[Tables\AnnouncementTable::class], [Tables\TaxonomyTable::class]];
+  }
+
+  /** @test */
+  public function search_ignores_surrounding_spaces()
+  {
+    $this->loginAsAdmin();
+    $this->announcements();
+
+    $this->search(Livewire::test(Tables\AnnouncementTable::class), ' ' . self::A . ' ')
       ->assertSee(self::A)
       ->assertDontSee(self::B);
   }

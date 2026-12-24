@@ -74,10 +74,10 @@
                 <div class="row g-3">
                     {{-- Course + Curriculum --}}
                     <x-backend.shortcut-card
-                        route="{{ route('dashboard.courses.index') }}?filters[academic_program]=undergraduate&filters[version]=1"
+                        route="{{ route('dashboard.courses.index') }}?table[filters][academic_program]=undergraduate&table[filters][version]=1"
                         label="Curriculum Effective till E21" icon="fa-book" color="danger" />
                     <x-backend.shortcut-card
-                        route="{{ route('dashboard.courses.index') }}?filters[academic_program]=undergraduate&filters[version]=2"
+                        route="{{ route('dashboard.courses.index') }}?table[filters][academic_program]=undergraduate&table[filters][version]=2"
                         label="Curriculum Effective from E22" icon="fa-book" color="warning" />
 
                     {{-- Semesters --}}

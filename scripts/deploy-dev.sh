@@ -24,6 +24,7 @@ pnpm run dev
 # php artisan test
 
 echo "Running: Optimizing the app with caching"
+php artisan permission:cache-reset
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

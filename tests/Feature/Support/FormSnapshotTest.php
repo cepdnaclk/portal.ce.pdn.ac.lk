@@ -3,6 +3,8 @@
 namespace Tests\Feature\Support;
 
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
 use Tests\TestCase;
 
 /**
@@ -44,6 +46,11 @@ class FormSnapshotTest extends TestCase
       'select' => "Form::select('type', ['a' => 'A <1>', 'b' => 'B'], 'b', ['class' => 'form-select', 'placeholder' => ''])",
       'select collection' => "Form::select('tenant_id', collect([1 => 'One', 2 => 'Two']), 2, ['class' => 'form-select'])",
       'select multiple' => "Form::select('types[]', ['a' => 'A', 'b' => 'B', 'c' => 'C'], ['a', 'c'], ['multiple' => true])",
+      'label gives fields an id' => "Form::label('title') . Form::text('title') . Form::textarea('title') . Form::select('title', ['a' => 'A']) . Form::checkbox('title') . Form::close()",
+      'open get' => "Form::open(['url' => '/search', 'method' => 'get'])",
+      'select null with placeholder' => "Form::select('kind', ['a' => 'A'], null, ['placeholder' => 'Pick'])",
+      'select int keys, string value' => "Form::select('version', [0 => 'Old', 1 => 'New'], '0')",
+      'explicit value beats model' => "Form::model({$model}, ['url' => '/t']) . Form::text('name', 'explicit') . Form::hidden('kind') . Form::checkbox('name') . Form::checkbox('missing', 1, true) . Form::textarea('name') . Form::close()",
       'submit' => "Form::submit('Create', ['class' => 'btn btn-primary'])",
     ];
   }
@@ -85,4 +92,44 @@ class FormSnapshotTest extends TestCase
       $this->render("Form::select('type', ['a' => 'A', 'b' => 'B'], 'b')")
     );
   }
+
+  /** @test */
+  public function after_a_failed_submit_old_input_wins_and_cleared_fields_stay_empty()
+  {
+    $this->startSession();
+    request()->setLaravelSession(session()->driver());
+    session()->flashInput(['types' => ['b'], 'metadata' => ['code' => 'typed']]);
+    view()->share('errors', (new ViewErrorBag())->put('default', new MessageBag(['name' => 'Required'])));
+
+    $model = "new \Illuminate\Support\Fluent(['name' => 'stored', 'active' => 1])";
+    $html = $this->render(
+      "Form::model({$model}, ['url' => '/t']) . Form::text('name') . Form::checkbox('active') . Form::text('metadata[code]')"
+      . " . Form::select('types[]', ['a' => 'A', 'b' => 'B'], ['a'], ['multiple' => true]) . Form::close()"
+    );
+
+    $this->assertStringContainsString('<input name="name" type="text">', $html);
+    $this->assertStringContainsString('<input name="active" type="checkbox" value="1">', $html);
+    $this->assertStringContainsString('<input name="metadata[code]" type="text" value="typed">', $html);
+    $this->assertStringContainsString('<option value="b" selected="selected">', $html);
+    $this->assertStringNotContainsString('<option value="a" selected', $html);
+  }
+
+  /** @test */
+  public function the_query_string_does_not_change_field_values()
+  {
+    $this->startSession();
+    request()->merge(['name' => 'INJECTED', 'kind' => 'a', 'active' => '1']);
+
+    $model = "new \Illuminate\Support\Fluent(['name' => 'stored', 'kind' => 'b', 'active' => 0])";
+    $html = $this->render(
+      "Form::model({$model}, ['url' => '/t']) . Form::text('name') . Form::select('kind', ['a' => 'A', 'b' => 'B'])"
+      . " . Form::checkbox('active') . Form::close()"
+    );
+
+    $this->assertStringContainsString('value="stored"', $html);
+    $this->assertStringContainsString('<option value="b" selected="selected">', $html);
+    $this->assertStringNotContainsString('checked', $html);
+  }
 }
+
+
