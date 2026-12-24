@@ -9,7 +9,6 @@ use App\Domains\Tenant\Models\Tenant;
 use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
-use Illuminate\Support\Facades\Artisan;
 
 /**
  * Class TestCase.
@@ -18,14 +17,33 @@ abstract class TestCase extends BaseTestCase
 {
   use CreatesApplication, RefreshDatabase;
 
+  /**
+   * Seed once with the fresh migration, not per test: the seeders TRUNCATE,
+   * which on MySQL commits the test transaction and leaks data between tests.
+   */
+  protected $seed = true;
+
   public function setUp(): void
   {
     parent::setUp();
 
-    Artisan::call('db:seed');
-
     $this->withoutMiddleware(RequirePassword::class);
     $this->withoutMiddleware(TwoFactorAuthenticationStatus::class);
+  }
+
+  /**
+   * phpunit.xml lets DB_* environment variables win (for the MySQL CI job), so
+   * refuse anything but a throwaway database before RefreshDatabase wipes it.
+   */
+  protected function setUpTraits()
+  {
+    $database = config('database.connections.' . config('database.default') . '.database');
+
+    if ($database !== ':memory:' && substr($database, -5) !== '_test') {
+      throw new \RuntimeException("Tests would wipe \"{$database}\". Use :memory: or a database ending in _test.");
+    }
+
+    return parent::setUpTraits();
   }
 
   protected function getAdminRole()

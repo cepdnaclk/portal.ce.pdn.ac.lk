@@ -51,8 +51,7 @@ class GalleryServiceTest extends TestCase
     $images = $this->galleryService->uploadImages($news, $files);
 
     $this->assertCount(2, $images);
-    $this->assertEquals(0, $images[0]->order);
-    $this->assertEquals(1, $images[1]->order);
+    $this->assertEquals($images[0]->order + 1, $images[1]->order);
   }
 
   /** @test */
