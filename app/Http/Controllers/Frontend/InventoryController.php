@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Frontend;
 
 use App\Domains\Inventory\InventoryKind;
+use Illuminate\Http\Request;
 
 /**
  * Public, read only inventory pages. One set of views serves every kind.
@@ -10,6 +11,9 @@ use App\Domains\Inventory\InventoryKind;
 class InventoryController
 {
   const PAGE_SIZE = 36;
+
+  /** Matches per kind before "View all", when searching every kind. */
+  const PREVIEW_SIZE = 12;
 
   public function kind(string $kind)
   {
@@ -42,6 +46,34 @@ class InventoryController
     $path = $item->type->ancestors()->push($item->type);
 
     return view('frontend.inventory.item', compact('kind', 'item', 'path'));
+  }
+
+  public function search(Request $request)
+  {
+    $keywords = $request->query('keywords');
+    $keywords = is_string($keywords) ? trim(mb_substr(trim($keywords), 0, 255)) : '';
+
+    $kind = $request->query('kind');
+    abort_if($kind !== null && ! is_string($kind), 404);
+    $kinds = $kind === null ? InventoryKind::KINDS : [$kind => InventoryKind::get($kind)];
+
+    // kind => one page of matches. Kinds without any are left out.
+    $results = [];
+
+    if ($keywords !== '') {
+      foreach ($kinds as $name => $meta) {
+        $query = $meta['item']::with('type.parent.parent')->search($keywords)->orderBy('id');
+        $items = $kind === null
+          ? $query->paginate(self::PREVIEW_SIZE, ['*'], 'page', 1)
+          : $query->paginate(self::PAGE_SIZE)->withQueryString();
+
+        if ($items->total() > 0) {
+          $results[$name] = $items;
+        }
+      }
+    }
+
+    return view('frontend.inventory.search', compact('keywords', 'kind', 'results'));
   }
 
   /**

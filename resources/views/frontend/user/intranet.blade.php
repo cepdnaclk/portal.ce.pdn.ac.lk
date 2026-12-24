@@ -17,6 +17,7 @@
                 </x-frontend.card>
 
                 <h4 class="pt-4">@lang('Department Inventory')</h4>
+                @include('frontend.inventory.search-box')
                 <div class="row g-3">
                     @foreach (\App\Domains\Inventory\InventoryKind::KINDS as $kind => $meta)
                         <div class="col-12 col-md-4">
