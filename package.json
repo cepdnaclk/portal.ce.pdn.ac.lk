@@ -10,32 +10,40 @@
     "production": "mix --production"
   },
   "devDependencies": {
-    "@coreui/coreui": "5.6.1",
+    "@coreui/coreui": "3.4.0",
     "@coreui/icons": "3.1.0",
-    "@fortawesome/fontawesome-free": "^7.1.0",
-    "@popperjs/core": "^2.5.1",
-    "axios": "^1.16.0",
-    "alpinejs": "^3.15.12",
-    "bootstrap": "^5.3.8",
-    "cross-env": "^10.1",
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "@popperjs/core": "^2.11.8",
+    "alpinejs": "^3.17.6",
+    "axios": "^1.23.0",
+    "bootstrap": "^5.3.9",
+    "cross-env": "^10.1.0",
     "font-awesome": "^4.7.0",
-    "jquery": "^4.0.0",
+    "jquery": "^3.8.0",
     "laravel-mix": "^6.0.49",
     "lodash": "^4.18.1",
     "perfect-scrollbar": "^1.5.6",
     "popper.js": "^1.16.1",
-    "postcss": "^8.5",
+    "postcss": "^8.5.35",
     "resolve-url-loader": "^5.0.0",
-    "sass": "^1.99.0",
+    "sass": "^1.109.0",
     "sass-loader": "^16.0.8",
-    "sweetalert2": "^11.26.24",
-    "vue": "^3.5.34",
-    "vue-loader": "^17.4.2",
-    "vue-template-compiler": "^2.6.10",
-    "webpack": "^5.106.2"
+    "sweetalert2": "^11.26.29",
+    "vue": "^2.7.16",
+    "vue-loader": "^15.11.1",
+    "vue-template-compiler": "^2.7.16",
+    "webpack": "~5.105.2"
   },
   "packageManager": "pnpm@10.30.0",
   "dependencies": {
     "@marcreichel/alpine-auto-animate": "^1.1.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss@<8": "^8.5.35",
+      "uuid@8": "^11.1.1",
+      "websocket-driver@0.7": "^0.8.3",
+      "webpack": "~5.105.2"
+    }
   }
 }
