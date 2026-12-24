@@ -3,7 +3,7 @@
 @section('title', __('Edit Taxonomy'))
 
 @section('content')
-    <div x-data="{ properties: {{ json_encode($taxonomy->properties) }}, is_editable: {{ $taxonomy->terms()->count() > 0 ? '0' : '1' }} }">
+    <div x-data="{ properties: {{ json_encode($taxonomy->properties) }}, is_editable: '1' }">
         {!! Form::model($taxonomy, [
             'url' => route('dashboard.taxonomy.update', $taxonomy->id),
             'method' => 'PUT',
@@ -49,6 +49,23 @@
                             </div>
                         </div>
 
+                        <!-- Tenant -->
+                        <div class="row">
+                            {!! Form::label('tenant_id', 'Tenant*', ['class' => 'col-form-label']) !!}
+                        </div>
+                        <div class="form-group row">
+                            <div class="col-md-12">
+                                {!! Form::select('tenant_id', $tenants->pluck('name', 'id'), $selectedTenantId, [
+                                    'class' => 'form-select',
+                                    'required' => true,
+                                    'placeholder' => '',
+                                ]) !!}
+                                @error('tenant_id')
+                                    <strong class="text-danger">{{ $message }}</strong>
+                                @enderror
+                            </div>
+                        </div>
+
                         <!-- Taxonomy Description -->
                         <div class="row">
                             {!! Form::label('description', 'Taxonomy Description*', ['class' => 'col-form-label']) !!}
@@ -66,6 +83,24 @@
                                 @enderror
                             </div>
                         </div>
+
+                        {{-- Visibility --}}
+                        <div class="form-group row">
+                            {!! Form::label('visibility', 'Visibility', ['class' => 'col-md-2 form-check-label']) !!}
+                            <div class="col-md-4 form-check form-switch mx-4">
+                                <input type="checkbox" id="checkVisible" name="visibility" value="1"
+                                    class="form-check-input checkbox-lg"
+                                    {{ $taxonomy->visibility == 1 ? 'checked' : '' }} />
+                                <label class="form-check-label" for="checkVisible">&nbsp;</label>
+                                <span class="ms-5 text-muted">
+                                    <i class="fa fa-info-circle" aria-hidden="true"></i>
+                                    Available as an API for public use
+                                </span>
+                                @error('visibility')
+                                    <div class="text-danger">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -73,7 +108,7 @@
                     <div class="card-body">
                         <h5 class="card-title" style="text-align: left; text-decoration: none;">Properties</h5>
 
-                        <div x-show="is_editable=='0'">
+                        <div>
                             <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
                                 <symbol id="exclamation-triangle-fill" fill="currentColor" viewBox="0 0 16 16">
                                     <path
@@ -88,23 +123,21 @@
                                 </svg>
 
                                 <div>
-                                    {{-- <b>Edit</b> and <b>Delete</b> options not available since already have <a href="{{ route('dashboard.taxonomy.terms.index', $taxonomy) }}">taxonomy terms</a>. Please remove all of them to enable the Edit and Delete options. --}}
-
-                                    <b>Edit</b> and <b>Delete</b> options must be carefully used to avoid data issues with
-                                    existing <a href="{{ route('dashboard.taxonomy.terms.index', $taxonomy) }}">taxonomy
-                                        terms</a>.
+                                    <b>Edit</b> and <b>Delete</b> options should be carefully used since already have <a
+                                        href="{{ route('dashboard.taxonomy.terms.index', $taxonomy) }}">taxonomy
+                                        terms</a>.<br>
                                 </div>
                             </div>
                         </div>
 
-                        <x-backend.taxonomy_property_adder />
+                        <x-backend.taxonomy-property-adder />
                         {!! Form::hidden('properties', '', ['x-model' => 'JSON.stringify(properties)']) !!}
                     </div>
                 </div>
             </x-slot>
 
             <x-slot name="footer">
-                {!! Form::submit('Update', ['class' => 'btn btn-primary btn-w-150 float-right']) !!}
+                {!! Form::submit('Update', ['class' => 'btn btn-primary btn-w-150 float-end']) !!}
             </x-slot>
 
         </x-backend.card>

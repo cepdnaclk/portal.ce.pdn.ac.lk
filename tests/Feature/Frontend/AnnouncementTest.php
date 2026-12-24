@@ -3,6 +3,7 @@
 namespace Tests\Feature\Frontend;
 
 use App\Domains\Announcement\Models\Announcement;
+use App\Domains\Tenant\Models\Tenant;
 use Tests\TestCase;
 
 /**
@@ -10,81 +11,138 @@ use Tests\TestCase;
  */
 class AnnouncementTest extends TestCase
 {
-    /** @test */
-    public function announcement_is_only_visible_on_frontend()
-    {
-        $announcement = Announcement::factory()->enabled()->frontend()->noDates()->create();
+  /** @test */
+  public function announcement_is_only_visible_on_frontend()
+  {
+    $tenant = $this->portalTenant();
+    $announcement = Announcement::factory()
+      ->enabled()
+      ->frontend()
+      ->noDates()
+      ->create(['tenant_id' => $tenant->id]);
 
-        $response = $this->get('login');
+    $response = $this->get('login');
 
-        $response->assertSee($announcement->message);
+    $response->assertSee($announcement->message);
 
-        $this->loginAsAdmin();
+    $this->loginAsAdmin();
 
-        $response = $this->get('admin/dashboard');
+    $response = $this->get('admin/dashboard');
 
-        $response->assertDontSee($announcement->message);
-    }
+    $response->assertDontSee($announcement->message);
+  }
 
-    /** @test */
-    public function announcement_is_only_visible_on_backend()
-    {
-        $announcement = Announcement::factory()->enabled()->backend()->noDates()->create();
+  /** @test */
+  public function announcement_is_only_visible_on_backend()
+  {
+    $tenant = $this->portalTenant();
+    $announcement = Announcement::factory()
+      ->enabled()
+      ->backend()
+      ->noDates()
+      ->create(['tenant_id' => $tenant->id]);
 
-        $response = $this->get('login');
+    $response = $this->get('login');
 
-        $response->assertDontSee($announcement->message);
+    $response->assertDontSee($announcement->message);
 
-        $this->loginAsAdmin();
+    $this->loginAsAdmin();
 
-        $response = $this->get('dashboard/home');
+    $response = $this->get('dashboard/home');
 
-        $response->assertSee($announcement->message);
-    }
+    $response->assertSee($announcement->message);
+  }
 
-    /** @test */
-    public function announcement_is_visible_globally()
-    {
-        $announcement = Announcement::factory()->enabled()->global()->noDates()->create();
+  /** @test */
+  public function announcement_is_visible_globally()
+  {
+    $tenant = $this->portalTenant();
+    $announcement = Announcement::factory()
+      ->enabled()
+      ->both()
+      ->noDates()
+      ->create(['tenant_id' => $tenant->id]);
 
-        $response = $this->get('login');
+    $response = $this->get('login');
 
-        $response->assertSee($announcement->message);
+    $response->assertSee($announcement->message);
 
-        $this->loginAsAdmin();
+    $this->loginAsAdmin();
 
-        $response = $this->get('dashboard/home');
+    $response = $this->get('dashboard/home');
 
-        $response->assertSee($announcement->message);
-    }
+    $response->assertSee($announcement->message);
+  }
 
-    /** @test */
-    public function a_disabled_announcement_does_not_show()
-    {
-        $announcement = Announcement::factory()->disabled()->global()->noDates()->create();
+  /** @test */
+  public function legacy_global_announcement_is_visible_on_both_areas()
+  {
+    $tenant = $this->portalTenant();
+    $announcement = Announcement::factory()
+      ->enabled()
+      ->global()
+      ->noDates()
+      ->create(['tenant_id' => $tenant->id]);
 
-        $response = $this->get('login');
+    $response = $this->get('login');
 
-        $response->assertDontSee($announcement->message);
-    }
+    $response->assertSee($announcement->message);
 
-    /** @test */
-    public function an_announcement_inside_of_date_range_shows()
-    {
-        $announcement = Announcement::factory()->enabled()->global()->insideDateRange()->create();
+    $this->loginAsAdmin();
 
-        $response = $this->get('login');
+    $response = $this->get('dashboard/home');
 
-        $response->assertSee($announcement->message);
-    }
+    $response->assertSee($announcement->message);
+  }
 
-    /** @test */
-    public function an_announcement_outside_of_date_range_doesnt_show()
-    {
-        $announcement = Announcement::factory()->enabled()->global()->outsideDateRange()->create();
+  /** @test */
+  public function a_disabled_announcement_does_not_show()
+  {
+    $tenant = $this->portalTenant();
+    $announcement = Announcement::factory()
+      ->disabled()
+      ->both()
+      ->noDates()
+      ->create(['tenant_id' => $tenant->id]);
 
-        $response = $this->get('login');
+    $response = $this->get('login');
 
-        $response->assertDontSee($announcement->message);
-    }
+    $response->assertDontSee($announcement->message);
+  }
+
+  /** @test */
+  public function an_announcement_inside_of_date_range_shows()
+  {
+    $tenant = $this->portalTenant();
+    $announcement = Announcement::factory()
+      ->enabled()
+      ->both()
+      ->insideDateRange()
+      ->create(['tenant_id' => $tenant->id]);
+
+    $response = $this->get('login');
+
+    $response->assertSee($announcement->message);
+  }
+
+  /** @test */
+  public function an_announcement_outside_of_date_range_doesnt_show()
+  {
+    $tenant = $this->portalTenant();
+    $announcement = Announcement::factory()
+      ->enabled()
+      ->both()
+      ->outsideDateRange()
+      ->create(['tenant_id' => $tenant->id]);
+
+    $response = $this->get('login');
+
+    $response->assertDontSee($announcement->message);
+  }
+
+  private function portalTenant(): Tenant
+  {
+    return Tenant::query()->where('slug', 'portal')->first()
+      ?? Tenant::factory()->create(['slug' => 'portal']);
+  }
 }

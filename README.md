@@ -1,7 +1,4 @@
-[![Laravel CI](https://github.com/cepdnaclk/portal.ce.pdn.ac.lk/actions/workflows/laravel_push.yml/badge.svg)](https://github.com/cepdnaclk/portal.ce.pdn.ac.lk/actions/workflows/laravel_push.yml) ![GitHub Release](https://img.shields.io/github/v/release/cepdnaclk/portal.ce.pdn.ac.lk)
-
-
-
+[![Laravel CI](https://github.com/cepdnaclk/portal.ce.pdn.ac.lk/actions/workflows/laravel_ci.yml/badge.svg)](https://github.com/cepdnaclk/portal.ce.pdn.ac.lk/actions/workflows/laravel_ci.yml) ![GitHub Release](https://img.shields.io/github/v/release/cepdnaclk/portal.ce.pdn.ac.lk) [![codecov](https://codecov.io/gh/cepdnaclk/portal.ce.pdn.ac.lk/graph/badge.svg?token=T039QAP0FR)](https://codecov.io/gh/cepdnaclk/portal.ce.pdn.ac.lk)
 
 # portal.ce.pdn.ac.lk
 
@@ -12,6 +9,8 @@ Internal and Public web service provider of the Department of Computer Engineeri
 - [https://portal.ce.pdn.ac.lk/contributors](https://portal.ce.pdn.ac.lk/contributors)
 
 ## Useful Commands and Instructions
+
+For contributor onboarding and coding standards, see the [Repository Guidelines](AGENTS.md).
 
 You need to install WAMP or XAMP server and run it before following commands.
 Please make sure you already created a Database and a Database User Account.
@@ -39,6 +38,10 @@ composer update
 // Prepare the database
 php artisan migrate
 ```
+
+#### Content author attribution
+
+News, Events, and Articles now track attribution via `author_id` (added in the 2026-02-07 migration). Run `php artisan migrate` after pulling the latest changes.
 
 #### Prepare for the first run
 
@@ -71,6 +74,34 @@ php artisan serve --host=0.0.0.0 --port=8000
 pnpm run watch
 ```
 
+#### Tenants (multi-site content)
+
+- Define tenants in `config/tenants.php` with `slug`, `name`, `url`, `description`.
+- The `default` tenant slug controls the content returned by v1 APIs.
+
+#### Backups (DB + Assets + Google Drive)
+
+Use the `portal:backup` command to export the MySQL database, zip assets, and upload artifacts to Google Drive with a Service Account.
+
+```bash
+php artisan portal:backup
+```
+
+Configuration is documented in `docs/features/backups.md` and `config/google-services.php`.
+
+- Seed tenants from config with:
+
+```bash
+php artisan db:seed --class=Database\\Seeders\\TenantSeeder
+```
+
+##### API examples (v2 tenant-aware APIs)
+
+- News: `GET /api/news/v2/{tenant_slug}`
+- Articles: `GET /api/articles/v2/{tenant_slug}`
+- Events: `GET /api/events/v2/{tenant_slug}`
+- For unknown tenant slugs, v2 returns `404 Tenant not found`.
+
 #### Cache and optimization
 
 ```bash
@@ -80,6 +111,8 @@ composer install --optimize-autoloader --no-dev
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+
+php artisan optimize:clear
 
 php artisan config:clear
 php artisan route:clear
@@ -108,6 +141,10 @@ php artisan tinker
 // Run the unit tests
 php artisan test
 
+// Populate the DB with a specific Seeder class
+php artisan db:seed --class=<path-to-the-seeder-class>
+
+// Ex: php artisan db:seed --class=Database\\Seeders\\Roles\\AcademicRoleSeeder
 ```
 
 #### Maintenance Scripts
@@ -115,11 +152,12 @@ php artisan test
 Can be found under `./scripts.` folder. In the production environment, scripts need to be run with `sudo` from the base directory to work correctly.
 
 Ex:
-```bash 
+
+```bash
 sudo sh ./scripts/deploy-prod.sh
 ```
 
-#### Resource Routes - Standardard Pattern
+#### Resource Routes - Standard Pattern
 
 | Verb   | URI                    | Action  | Route Name     |
 | :----- | :--------------------- | :------ | :------------- |
@@ -131,7 +169,6 @@ sudo sh ./scripts/deploy-prod.sh
 | POST   | /photos/               | store   | photos.store   |
 | PUT    | /photos/{photo}        | update  | photos.update  |
 | DELETE | /photos/{photo}        | destroy | photos.destroy |
-
 
 ## Contributors
 

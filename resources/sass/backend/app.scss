@@ -3,7 +3,6 @@
 // Coreui
 @import '~@coreui/coreui/scss/coreui';
 @import '~@coreui/icons/css/free.min.css';
-
 @import '~@coreui/icons/css/brand.min.css';
 
 .checkbox-lg {
@@ -112,6 +111,14 @@
 .card-title {
     text-align: center;
     text-decoration: underline;
+}
+
+.btn-w-50 {
+    min-width: 50px !important;
+}
+
+.btn-w-100 {
+    min-width: 100px !important;
 }
 
 .btn-w-150 {

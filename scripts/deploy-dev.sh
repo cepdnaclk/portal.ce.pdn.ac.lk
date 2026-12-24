@@ -1,4 +1,5 @@
 #! /bin/bash
+set -e
 
 echo "Running: Down the site for maintenance"
 php artisan down --refresh=30 --render='errors::503'
@@ -7,9 +8,6 @@ echo "Running: Update the branch with latest"
 git reset --hard
 git fetch origin
 sudo git pull
-
-echo "Running: composer update in dev-mode"
-composer update --no-interaction
 
 echo "Running: composer install in dev-mode"
 composer install --no-interaction
@@ -30,7 +28,7 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-# Not run in dev mode. Must manually done 
+# Not run in dev mode. Must manually done
 # echo "Running: Setting permissions"
 # sudo chown -R www-data:www-data ./
 # sudo find ./ -type f -exec chmod 751 {} \;

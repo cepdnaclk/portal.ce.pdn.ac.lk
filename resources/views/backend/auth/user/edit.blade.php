@@ -54,6 +54,8 @@
                     </div><!--form-group-->
 
                     @if (!$user->isMasterAdmin())
+                        @include('backend.auth.includes.tenants')
+
                         @include('backend.auth.includes.roles')
 
                         @if (!config('boilerplate.access.user.only_roles'))
@@ -64,7 +66,7 @@
             </x-slot>
 
             <x-slot name="footer">
-                <button class="btn btn-sm btn-primary float-right" type="submit">@lang('Update User')</button>
+                <button class="btn btn-sm btn-primary float-end" type="submit">@lang('Update User')</button>
             </x-slot>
         </x-backend.card>
     </x-forms.patch>

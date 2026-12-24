@@ -3,9 +3,10 @@
     <ul class="c-sidebar-nav">
         <li class="c-sidebar-nav-item">
             <x-utils.link class="c-sidebar-nav-link" :href="route('dashboard.home')" :active="activeClass(Route::is('dashboard.home'), 'c-active')"
-                icon="c-sidebar-nav-icon cil-speedometer" :text="__('Dashboard')" />
+                icon="c-sidebar-nav-icon fa fa-tachometer" :text="__('Dashboard')" />
         </li>
 
+        {{-- Access Control --}}
         @if (
             $logged_in_user->hasAllAccess() ||
                 ($logged_in_user->can('admin.access.user.list') ||
@@ -17,8 +18,8 @@
             <li class="c-sidebar-nav-title">@lang('System')</li>
 
             <li
-                class="c-sidebar-nav-dropdown {{ activeClass(Route::is('admin.auth.user.*') || Route::is('admin.auth.role.*'), 'c-open c-show') }}">
-                <x-utils.link href="#" icon="c-sidebar-nav-icon cil-user" class="c-sidebar-nav-dropdown-toggle"
+                class="c-sidebar-nav-dropdown {{ activeClass(Route::is('dashboard.auth.user.*') || Route::is('dashboard.auth.role.*') || Route::is('dashboard.tenants.*'), 'c-open c-show') }}">
+                <x-utils.link href="#" icon="c-sidebar-nav-icon fa fa-user" class="c-sidebar-nav-dropdown-toggle"
                     :text="__('Access')" />
 
                 <ul class="c-sidebar-nav-dropdown-items">
@@ -32,23 +33,28 @@
                                 $logged_in_user->can('admin.access.user.change-password')))
                         <li class="c-sidebar-nav-item">
                             <x-utils.link :href="route('dashboard.auth.user.index')" class="c-sidebar-nav-link" :text="__('User Management')"
-                                :active="activeClass(Route::is('admin.auth.user.*'), 'c-active')" />
+                                :active="activeClass(Route::is('dashboard.auth.user.*'), 'c-active')" />
                         </li>
                     @endif
 
                     @if ($logged_in_user->hasAllAccess())
                         <li class="c-sidebar-nav-item">
                             <x-utils.link :href="route('dashboard.auth.role.index')" class="c-sidebar-nav-link" :text="__('Role Management')"
-                                :active="activeClass(Route::is('admin.auth.role.*'), 'c-active')" />
+                                :active="activeClass(Route::is('dashboard.auth.role.*'), 'c-active')" />
+                        </li>
+                        <li class="c-sidebar-nav-item">
+                            <x-utils.link :href="route('dashboard.tenants.index')" class="c-sidebar-nav-link" :text="__('Tenant Management')"
+                                :active="activeClass(Route::is('dashboard.tenants.*'), 'c-active')" />
                         </li>
                     @endif
                 </ul>
             </li>
         @endif
 
+        {{-- Logs --}}
         @if ($logged_in_user->hasAllAccess())
             <li class="c-sidebar-nav-dropdown">
-                <x-utils.link href="#" icon="c-sidebar-nav-icon cil-list" class="c-sidebar-nav-dropdown-toggle"
+                <x-utils.link href="#" icon="c-sidebar-nav-icon fa fa-list" class="c-sidebar-nav-dropdown-toggle"
                     :text="__('Logs')" />
 
                 <ul class="c-sidebar-nav-dropdown-items">
@@ -56,38 +62,45 @@
                         <x-utils.link :href="route('log-viewer::dashboard')" class="c-sidebar-nav-link" :text="__('Dashboard')" />
                     </li>
                     <li class="c-sidebar-nav-item">
-                        <x-utils.link :href="route('log-viewer::logs.list')" class="c-sidebar-nav-link" :text="__('Logs')" />
+                        <x-utils.link :href="route('log-viewer::logs.list')" class="c-sidebar-nav-link" :text="__('Log Records')" />
                     </li>
                 </ul>
             </li>
         @endif
 
-        {{-- Announcements --}}
-        @if ($logged_in_user->hasAllAccess())
-            <li
-                class="c-sidebar-nav-dropdown {{ activeClass(Route::is('dashboard.announcements.*'), 'c-open c-show') }}">
-                <x-utils.link href="#" icon="c-sidebar-nav-icon cil-bullhorn"
-                    class="c-sidebar-nav-dropdown-toggle" :text="__('Announcements')"></x-utils.link>
 
-                <ul class="c-sidebar-nav-dropdown-items">
-                    <li class="c-sidebar-nav-item">
-                        <x-utils.link :href="route('dashboard.announcements.index')" class="c-sidebar-nav-link" :text="__('Manage')"
-                            :active="activeClass(Route::is('dashboard.announcements.*'), 'c-active')"></x-utils.link>
-                    </li>
-                </ul>
-            </li>
-        @endif
+        <li class="c-sidebar-nav-title">@lang('Tools')</li>
 
-        {{-- News and Events --}}
+        {{-- Content Management --}}
         @if (
-            $logged_in_user->hasPermissionTo('user.access.editor.news') ||
-                $logged_in_user->hasPermissionTo('user.access.editor.event'))
+            $logged_in_user->hasAnyPermission([
+                'user.access.editor.articles',
+                'user.access.editor.news',
+                'user.access.editor.events',
+                'user.access.editor.announcements',
+            ]))
             <li
-                class="c-sidebar-nav-dropdown {{ activeClass(Route::is('dashboard.news.*') || Route::is('dashboard.event.*'), 'c-open c-show') }}">
-                <x-utils.link href="#" icon="c-sidebar-nav-icon cil-newspaper"
+                class="c-sidebar-nav-dropdown {{ activeClass(Route::is('dashboard.article.*') || Route::is('dashboard.news.*') || Route::is('dashboard.event.*'), 'c-open c-show') }}">
+                <x-utils.link href="#" icon="c-sidebar-nav-icon fa fa-newspaper-o"
                     class="c-sidebar-nav-dropdown-toggle" :text="__('Content Management')"></x-utils.link>
 
                 <ul class="c-sidebar-nav-dropdown-items">
+                    @if ($logged_in_user->hasPermissionTo('user.access.editor.announcements'))
+                        {{-- Announcements --}}
+                        <li class="c-sidebar-nav-item">
+                            <x-utils.link :href="route('dashboard.announcements.index')" class="c-sidebar-nav-link" :text="__('Announcements')"
+                                :active="activeClass(Route::is('dashboard.announcements.*'), 'c-active')"></x-utils.link>
+                        </li>
+                    @endif
+
+                    @if ($logged_in_user->hasPermissionTo('user.access.editor.articles'))
+                        {{-- Articles --}}
+                        <li class="c-sidebar-nav-item">
+                            <x-utils.link :href="route('dashboard.article.index')" class="c-sidebar-nav-link" :text="__('Articles')"
+                                :active="activeClass(Route::is('dashboard.article.*'), 'c-active')"></x-utils.link>
+                        </li>
+                    @endif
+
                     @if ($logged_in_user->hasPermissionTo('user.access.editor.news'))
                         {{-- News --}}
                         <li class="c-sidebar-nav-item">
@@ -107,10 +120,10 @@
         @endif
 
         {{-- Academic Program --}}
-        @if ($logged_in_user->hasPermissionTo('user.access.academic'))
+        @if ($logged_in_user->hasAnyPermission(['user.access.academic.semester', 'user.access.academic.course']))
             <li
                 class="c-sidebar-nav-dropdown {{ activeClass(Route::is('dashboard.semesters.*') || Route::is('dashboard.courses.*'), 'c-open c-show') }}">
-                <x-utils.link href="#" icon="c-sidebar-nav-icon cil-book" class="c-sidebar-nav-dropdown-toggle"
+                <x-utils.link href="#" icon="c-sidebar-nav-icon fa fa-book" class="c-sidebar-nav-dropdown-toggle"
                     :text="__('Academic Program')"></x-utils.link>
 
                 <ul class="c-sidebar-nav-dropdown-items">
@@ -129,19 +142,92 @@
         @endif
 
         {{-- Taxonomies --}}
-        @if ($logged_in_user->hasAllAccess())
+        @if (
+            $logged_in_user->hasAnyPermission([
+                'user.access.taxonomy.data.editor',
+                'user.access.taxonomy.data.viewer',
+                'user.access.taxonomy.file.editor',
+                'user.access.taxonomy.file.viewer',
+                'user.access.taxonomy.page.editor',
+                'user.access.taxonomy.page.viewer',
+                'user.access.taxonomy.list.editor',
+                'user.access.taxonomy.list.viewer',
+            ]))
             <li
-                class="c-sidebar-nav-dropdown {{ activeClass(Route::is('dashboard.taxonomy.*'), 'c-open c-show') }}">
-                <x-utils.link href="#" icon="c-sidebar-nav-icon cil-sitemap"
+                class="c-sidebar-nav-dropdown {{ activeClass(Route::is('dashboard.taxonomy.*') || Route::is('dashboard.taxonomy-files.*') || Route::is('dashboard.taxonomy-pages.*') || Route::is('dashboard.taxonomy-lists.*'), 'c-open c-show') }}">
+                <x-utils.link href="#" icon="c-sidebar-nav-icon fa fa-sitemap"
                     class="c-sidebar-nav-dropdown-toggle" :text="__('Taxonomies')"></x-utils.link>
 
                 <ul class="c-sidebar-nav-dropdown-items">
-                    <li class="c-sidebar-nav-item">
-                        <x-utils.link :href="route('dashboard.taxonomy.index')" class="c-sidebar-nav-link" :text="__('Manage')"
-                            :active="activeClass(Route::is('dashboard.taxonomy.*'), 'c-active')"></x-utils.link>
-                    </li>
+                    {{-- Taxonomy Data --}}
+                    @if ($logged_in_user->hasAnyPermission(['user.access.taxonomy.data.editor', 'user.access.taxonomy.data.viewer']))
+                        <li class="c-sidebar-nav-item">
+                            <x-utils.link :href="route('dashboard.taxonomy.index')" class="c-sidebar-nav-link" :text="__('Data')"
+                                :active="activeClass(Route::is('dashboard.taxonomy.data.*'), 'c-active')"></x-utils.link>
+                        </li>
+                    @endif
+
+                    {{-- Taxonomy File --}}
+                    @if ($logged_in_user->hasAnyPermission(['user.access.taxonomy.file.editor', 'user.access.taxonomy.file.viewer']))
+                        <li class="c-sidebar-nav-item">
+                            <x-utils.link :href="route('dashboard.taxonomy-files.index')" class="c-sidebar-nav-link" :text="__('Files')"
+                                :active="activeClass(Route::is('dashboard.taxonomy-files.*'), 'c-active')"></x-utils.link>
+                        </li>
+                    @endif
+
+                    {{-- Taxonomy List --}}
+                    @if ($logged_in_user->hasAnyPermission(['user.access.taxonomy.list.editor', 'user.access.taxonomy.list.viewer']))
+                        <li class="c-sidebar-nav-item">
+                            <x-utils.link :href="route('dashboard.taxonomy-lists.index')" class="c-sidebar-nav-link" :text="__('Lists')"
+                                :active="activeClass(Route::is('dashboard.taxonomy-lists.*'), 'c-active')"></x-utils.link>
+                        </li>
+                    @endif
+
+                    {{-- Taxonomy Page --}}
+                    @if ($logged_in_user->hasAnyPermission(['user.access.taxonomy.page.editor', 'user.access.taxonomy.page.viewer']))
+                        <li class="c-sidebar-nav-item">
+                            <x-utils.link :href="route('dashboard.taxonomy-pages.index')" class="c-sidebar-nav-link" :text="__('Pages')"
+                                :active="activeClass(Route::is('dashboard.taxonomy-pages.*'), 'c-active')"></x-utils.link>
+                        </li>
+                    @endif
                 </ul>
             </li>
+        @endif
+
+        {{-- Services --}}
+        <li class="c-sidebar-nav-title">@lang('Services')</li>
+        @if (
+            $logged_in_user->hasAnyPermission(['user.access.services.apps', 'user.access.services.email']) ||
+                $logged_in_user->hasAllAccess())
+            {{-- Apps --}}
+            @if ($logged_in_user->hasAnyPermission(['user.access.services.apps']) || $logged_in_user->hasAllAccess())
+                <li
+                    class="c-sidebar-nav-dropdown {{ activeClass(Route::is('dashboard.services.apps.*'), 'c-open c-show') }}">
+                    <x-utils.link href="#" icon="c-sidebar-nav-icon fa fa-rocket"
+                        class="c-sidebar-nav-dropdown-toggle" :text="__('Apps')"></x-utils.link>
+
+                    <ul class="c-sidebar-nav-dropdown-items">
+                        {{-- App Management  --}}
+                        <x-utils.link :href="route('dashboard.services.apps')" class="c-sidebar-nav-link" :text="__('App Management')"
+                            :active="activeClass(Route::is('dashboard.services.apps'), 'c-active')" />
+                    </ul>
+                </li>
+            @endif
+
+            {{-- Email Service --}}
+            @if ($logged_in_user->hasAnyPermission(['user.access.services.email']) || $logged_in_user->hasAllAccess())
+                <li
+                    class="c-sidebar-nav-dropdown {{ activeClass(Route::is('dashboard.services.email.*'), 'c-open c-show') }}">
+                    <x-utils.link href="#" icon="c-sidebar-nav-icon fa fa-envelope"
+                        class="c-sidebar-nav-dropdown-toggle" :text="__('Email Service')"></x-utils.link>
+
+                    <ul class="c-sidebar-nav-dropdown-items">
+                        {{-- Email History  --}}
+                        <x-utils.link :href="route('dashboard.services.email.history')" class="c-sidebar-nav-link" :text="__('Email History')"
+                            :active="activeClass(Route::is('dashboard.services.email.history'), 'c-active')" />
+                    </ul>
+                </li>
+            @endif
         @endif
     </ul>
 

@@ -11,25 +11,23 @@ use Illuminate\Database\Seeder;
  */
 class UserRoleSeeder extends Seeder
 {
-    use DisableForeignKeys;
+  use DisableForeignKeys;
 
-    /**
-     * Run the database seed.
-     */
-    public function run()
-    {
-        $this->disableForeignKeys();
-        User::find(1)->assignRole(config('boilerplate.access.role.admin'), 'Editor');
-        User::find(1)->assignRole(config('boilerplate.access.role.admin'), 'Course Manager');
+  /**
+   * Run the database seed.
+   */
+  public function run()
+  {
+    $this->disableForeignKeys();
 
-        // Only for the local testings
-        if (app()->environment(['local', 'testing'])) {
-            User::find(2)->assignRole('Editor');
-            User::find(2)->assignRole('Course Manager');
+    // Admin user
+    User::first()->assignRole('Administrator');
 
-            User::find(5)->assignRole('Course Manager');
-        }
-
-        $this->enableForeignKeys();
+    // Only for the local testings
+    if (app()->environment(['local', 'testing'])) {
+      // Nothing to do here for now
     }
+
+    $this->enableForeignKeys();
+  }
 }
