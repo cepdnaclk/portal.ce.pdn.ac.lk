@@ -3,7 +3,7 @@
   "info": {
     "title": "Inventory API",
     "version": "1.0.0",
-    "description": "Components, consumables and equipment. Reading is public. Writing needs an App Management API key with the inventory scope. Limited to 60 requests a minute."
+    "description": "Components, consumables and equipment. Reading is public, but item prices are returned only when a valid key with the inventory scope is sent. Writing needs an App Management API key with the inventory scope. Limited to 60 requests a minute."
   },
   "servers": [
     {
@@ -796,7 +796,7 @@
           "price": {
             "type": "string",
             "nullable": true,
-            "description": "LKR, two decimals, for example \"1250.00\"."
+            "description": "LKR, two decimals, for example \"1250.00\". Only sent to requests with a valid inventory key."
           },
           "thumb_url": {
             "type": "string",
@@ -866,7 +866,7 @@
           "thumb": {
             "type": "string",
             "format": "binary",
-            "description": "jpg, png or gif, at most 2 MB and 5000x5000. Multipart only."
+            "description": "jpg, png or gif, at most 2 MB and 2048x2048. Multipart only."
           }
         },
         "required": [
@@ -1098,7 +1098,7 @@
           "thumb": {
             "type": "string",
             "format": "binary",
-            "description": "jpg, png or gif, at most 2 MB and 5000x5000. Multipart only."
+            "description": "jpg, png or gif, at most 2 MB and 2048x2048. Multipart only."
           }
         },
         "required": [

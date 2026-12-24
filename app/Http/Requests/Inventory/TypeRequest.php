@@ -11,7 +11,7 @@ use Illuminate\Validation\Rule;
  */
 class TypeRequest extends FormRequest
 {
-  const THUMB_RULES = 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048|dimensions:max_width=5000,max_height=5000';
+  const THUMB_RULES = 'nullable|image|mimes:jpeg,jpg,png,gif|max:2048|dimensions:max_width=2048,max_height=2048';
 
   /** Which InventoryKind model owns the uploaded image. */
   protected $model = 'type';

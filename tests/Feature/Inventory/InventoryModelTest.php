@@ -133,4 +133,26 @@ class InventoryModelTest extends TestCase
     $this->expectException(NotFoundHttpException::class);
     InventoryKind::get('machines');
   }
+
+  public function test_a_thumbnail_is_turned_the_way_the_photo_was_taken()
+  {
+    Storage::fake('public');
+
+    // Left half red, right half blue, tagged "rotate 90 degrees clockwise to view"
+    $image = imagecreatetruecolor(400, 200);
+    imagefilledrectangle($image, 0, 0, 199, 199, imagecolorallocate($image, 255, 0, 0));
+    imagefilledrectangle($image, 200, 0, 399, 199, imagecolorallocate($image, 0, 0, 255));
+    ob_start();
+    imagejpeg($image);
+    $jpeg = ob_get_clean();
+    $exif = "Exif\0\0MM\0*\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0";
+    $photo = UploadedFile::fake()->createWithContent('photo.jpg',
+      substr($jpeg, 0, 2) . "\xFF\xE1" . pack('n', strlen($exif) + 2) . $exif . substr($jpeg, 2));
+
+    $thumb = imagecreatefromstring(Storage::disk('public')->get(ComponentItem::storeThumb($photo)));
+
+    // Turned upright, red is on top and blue below
+    $this->assertGreaterThan(200, imagecolorat($thumb, 180, 40) >> 16 & 0xFF);
+    $this->assertGreaterThan(200, imagecolorat($thumb, 180, 320) & 0xFF);
+  }
 }

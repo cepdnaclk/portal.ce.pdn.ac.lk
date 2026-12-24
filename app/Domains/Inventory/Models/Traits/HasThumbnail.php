@@ -24,7 +24,14 @@ trait HasThumbnail
   public static function storeThumb(UploadedFile $file): string
   {
     $path = 'inventory/' . (new static)->getTable() . '/' . $file->hashName();
-    Storage::disk('public')->put($path, (string) Image::make($file)->fit(360, 360)->encode());
+    $image = Image::make($file);
+
+    // Phone photos are stored sideways with an EXIF tag, which re-encoding drops
+    if (function_exists('exif_read_data')) {
+      $image->orientate();
+    }
+
+    Storage::disk('public')->put($path, (string) $image->fit(360, 360)->encode());
 
     return $path;
   }

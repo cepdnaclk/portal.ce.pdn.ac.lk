@@ -11,7 +11,7 @@
 
 | Kind (URL) | Type model / table | Item model / table | Code prefix |
 | --- | --- | --- | --- |
-| `components` | `ComponentType` / `component_types` | `ComponentItem` / `component_items` | `CO` |
+| `components` | `ComponentType` / `component_types` | `ComponentItem` / `component_items` | `CM` |
 | `consumables` | `ConsumableType` / `consumable_types` | `ConsumableItem` / `consumable_items` | `CS` |
 | `equipment` | `EquipmentType` / `equipment_types` | `EquipmentItem` / `equipment_items` | `EQ` |
 
@@ -29,7 +29,7 @@
 ## Images
 
 - Images are stored on the `public` disk as `inventory/<table>/<file>`. Run `php artisan storage:link` once on the server.
-- Uploads must be jpg, png or gif, at most 2 MB and 5000 x 5000 pixels. They are cropped to 360 x 360.
+- Uploads must be jpg, png or gif, at most 2 MB and 2048 x 2048 pixels. They are cropped to 360 x 360.
 - An item without an image shows its type's image. A type without one shows the image of the nearest parent that has one.
 - An image file is deleted when no row uses it any more.
 
@@ -78,7 +78,7 @@ Full schema: [inventory.json](../api/inventory.json). Base path: `/api/inventory
 | `DELETE /items/{id}` | Delete an item | Yes |
 
 - Lists return 20 rows per page. `type` matches that category only, not its sub categories.
-- Public responses include `price`.
+- `price` is returned only to requests with a valid `X-API-KEY` that has the `inventory` scope. Public responses leave it out.
 
 ### Create an API key
 

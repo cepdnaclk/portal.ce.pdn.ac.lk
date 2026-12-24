@@ -132,6 +132,20 @@ class InventoryWriteApiTest extends TestCase
       ->assertStatus(422)->assertJsonValidationErrors(['type_id', 'quantity']);
   }
 
+  public function test_an_image_over_2048_pixels_is_rejected()
+  {
+    Storage::fake('public');
+    $this->withKey();
+    $post = function (int $width, int $height) {
+      return $this->post('/api/inventory/v1/components/types',
+        ['title' => "{$width}x{$height}", 'thumb' => UploadedFile::fake()->image('a.png', $width, $height)]);
+    };
+
+    $post(2049, 100)->assertStatus(422)->assertJsonValidationErrors('thumb');
+    $post(100, 2049)->assertStatus(422)->assertJsonValidationErrors('thumb');
+    $post(2048, 2048)->assertStatus(201);
+  }
+
   public function test_an_image_can_be_replaced_with_method_spoofing()
   {
     Storage::fake('public');
