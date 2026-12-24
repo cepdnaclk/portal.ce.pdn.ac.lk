@@ -3,7 +3,8 @@
 @section('title', $item->title)
 
 @section('content')
-    <div class="container py-4">
+    {{-- v-pre: titles and fields come from users, so Vue must not compile them --}}
+    <div class="container py-4" v-pre>
         <div class="row">
             <div class="col-12 col-md-4 mb-4">
                 <img class="img-fluid img-thumbnail p-3" src="{{ $item->thumbUrl() }}" alt="{{ $item->title }}">

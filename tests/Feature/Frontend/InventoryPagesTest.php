@@ -56,6 +56,24 @@ class InventoryPagesTest extends TestCase
       ->assertDontSee('href="javascript:', false);
   }
 
+  public function test_vue_does_not_compile_inventory_text()
+  {
+    // Blade escaping leaves {{ }} alone, and Vue would run it inside #app
+    $payload = '{{ 7*7 }}';
+    $type = ComponentType::factory()->create(['title' => $payload]);
+    $item = ComponentItem::factory()->create(['title' => $payload, 'type_id' => $type->id, 'brand' => $payload]);
+
+    foreach (['', '/all', "/category/{$type->id}", "/item/{$item->id}"] as $path) {
+      $dom = new \DOMDocument();
+      @$dom->loadHTML($this->get("/inventory/components{$path}")->assertOk()->getContent());
+      $xpath = new \DOMXPath($dom);
+      $inApp = "//div[@id='app']//text()[contains(., '{$payload}')]";
+
+      $this->assertGreaterThan(0, $xpath->query($inApp)->length, $path);
+      $this->assertSame(0, $xpath->query("{$inApp}[not(ancestor::*[@v-pre])]")->length, $path);
+    }
+  }
+
   public function test_an_empty_category_says_so()
   {
     $type = ComponentType::factory()->create();
