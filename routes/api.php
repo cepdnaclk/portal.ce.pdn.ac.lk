@@ -1,5 +1,6 @@
 <?php
 
+use App\Domains\Inventory\InventoryKind;
 use App\Domains\Tenant\Models\Tenant;
 use App\Http\Controllers\API\ArticleApiController;
 use App\Http\Controllers\API\NewsApiController;
@@ -7,6 +8,8 @@ use App\Http\Controllers\API\EventApiController;
 use App\Http\Controllers\API\V2\EventApiController as EventApiV2Controller;
 use App\Http\Controllers\API\CourseApiController;
 use App\Http\Controllers\API\EmailApiController;
+use App\Http\Controllers\API\InventoryItemApiController;
+use App\Http\Controllers\API\InventoryTypeApiController;
 use App\Http\Controllers\API\SemesterApiController;
 use App\Http\Controllers\API\TaxonomyApiController;
 use App\Http\Controllers\API\V2\AnnouncementApiController as AnnouncementApiV2Controller;
@@ -55,6 +58,18 @@ Route::group(['prefix' => 'taxonomy/v1/', 'as' => 'api.taxonomy.'], function () 
   )->name('term.get');
 });
 
+
+// Inventory (Public)
+Route::group([
+  'prefix' => 'inventory/v1/{kind}',
+  'as' => 'api.inventory.',
+  'where' => ['kind' => implode('|', array_keys(InventoryKind::KINDS)), 'id' => '[0-9]+'],
+], function () {
+  Route::get('/types', [InventoryTypeApiController::class, 'index'])->name('types.index');
+  Route::get('/types/{id}', [InventoryTypeApiController::class, 'show'])->name('types.show');
+  Route::get('/items', [InventoryItemApiController::class, 'index'])->name('items.index');
+  Route::get('/items/{id}', [InventoryItemApiController::class, 'show'])->name('items.show');
+});
 
 // Email Service (Protected by API Key and Rate Limiting)
 Route::group(['prefix' => 'email/v1', 'as' => 'api.email.', 'middleware' => ['api.key', 'throttle:email-service']], function () {
