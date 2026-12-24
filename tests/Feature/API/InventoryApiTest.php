@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\API;
 
+use App\Domains\Email\Models\ApiKey;
+use App\Domains\Email\Models\PortalApp;
 use App\Domains\Inventory\InventoryKind;
 use App\Domains\Inventory\Models\ComponentItem;
 use App\Domains\Inventory\Models\ComponentType;
@@ -23,7 +25,8 @@ class InventoryApiTest extends TestCase
     $base = "/api/inventory/v1/{$kind}";
 
     $typeKeys = ['id', 'code', 'title', 'subtitle', 'description', 'parent_id', 'thumb_url', 'created_at', 'updated_at'];
-    $itemKeys = array_merge(['id', 'code', 'title', 'type'], array_keys($itemClass::fields()), ['thumb_url', 'created_at', 'updated_at']);
+    $publicFields = array_values(array_diff(array_keys($itemClass::fields()), ['price']));
+    $itemKeys = array_merge(['id', 'code', 'title', 'type'], $publicFields, ['thumb_url', 'created_at', 'updated_at']);
 
     $this->getJson("{$base}/types")->assertOk()->assertJsonPath('meta.per_page', 20);
     $this->assertSame($typeKeys, array_keys($this->getJson("{$base}/types")->json('data.0')));
@@ -32,9 +35,27 @@ class InventoryApiTest extends TestCase
 
     $this->assertSame($itemKeys, array_keys($this->getJson("{$base}/items/{$item->id}")->assertOk()
       ->assertJsonPath('data.code', $item->inventoryCode())
-      ->assertJsonPath('data.price', $item->fresh()->price)
       ->assertJsonPath('data.type', ['id' => $type->id, 'code' => $type->inventoryCode(), 'title' => 'Sample Type'])
       ->json('data')));
+  }
+
+  public function test_only_an_inventory_key_sees_prices()
+  {
+    $item = ComponentItem::factory()->create(['price' => 4321.5]);
+    $key = function (array $scopes) {
+      return ApiKey::issue(PortalApp::create(['name' => 'A', 'status' => PortalApp::STATUS_ACTIVE, 'scopes' => $scopes]))[1];
+    };
+    $urls = ['/api/inventory/v1/components/items', "/api/inventory/v1/components/items/{$item->id}"];
+
+    foreach ([[], ['X-API-KEY' => 'wrong'], ['X-API-KEY' => $key(['email'])]] as $headers) {
+      foreach ($urls as $url) {
+        $this->flushHeaders()->getJson($url, $headers)->assertOk()->assertDontSee('4321.50')->assertDontSee('price');
+      }
+    }
+
+    $headers = ['X-API-KEY' => $key(['inventory'])];
+    $this->getJson($urls[0], $headers)->assertJsonPath('data.0.price', '4321.50');
+    $this->getJson($urls[1], $headers)->assertJsonPath('data.price', '4321.50');
   }
 
   public function test_items_can_be_searched_within_a_type()
