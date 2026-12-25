@@ -17,13 +17,12 @@ class EventsTable extends PersistentStateDataTable
 
   protected string $tenantSortColumn = 'slug';
 
-  public int $perPage = 10;
-
   public function configure(): void
   {
     parent::configure();
 
-    $this->setPerPageAccepted([5, 10, 20, 50, -1]);
+    $this->setPerPageAccepted([5, 10, 20, 50, -1])
+      ->setDefaultPerPage(10);
   }
 
   public function columns(): array

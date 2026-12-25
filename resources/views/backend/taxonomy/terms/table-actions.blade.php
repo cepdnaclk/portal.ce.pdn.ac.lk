@@ -2,7 +2,7 @@
     <div class="btn-group me-3" role="group" aria-label="View Buttons">
         <!-- Filter Button -->
         @if ($row->children()->count() > 0)
-            <a href="?table[filters][taxonomy_term]={{ $row->id }}" class="btn btn-sm btn-primary">
+            <a href="?table-filters[taxonomy_term]={{ $row->id }}" class="btn btn-sm btn-primary">
                 <i class="fa fa-filter" title="Filter"></i>
             </a>
         @endif

@@ -17,13 +17,12 @@ class TaxonomyFileTable extends PersistentStateDataTable
 
   protected string $tenantSortColumn = 'slug';
 
-  public int $perPage = 100;
-
   public function configure(): void
   {
     parent::configure();
 
     $this->setPerPageAccepted([10, 25, 50, 100, -1])
+      ->setDefaultPerPage(100)
       ->setDefaultSort('created_at', 'desc');
   }
 
@@ -65,7 +64,6 @@ class TaxonomyFileTable extends PersistentStateDataTable
         $query->whereIn('tenant_id', $tenantIds);
       });
   }
-
 
   public function filters(): array
   {
