@@ -47,6 +47,26 @@ class LoginTest extends TestCase
   }
 
   /** @test */
+  public function signing_in_does_not_add_to_the_password_history()
+  {
+    config(['boilerplate.access.user.password_history' => 3]);
+
+    // Laravel rewrites the hash when the cost differs, and single_login does so on every login.
+    foreach ([false, true] as $singleLogin) {
+      config(['boilerplate.access.user.single_login' => $singleLogin]);
+      $hash = password_hash('secret', PASSWORD_BCRYPT, ['cost' => 5]);
+      $user = User::factory()->user()->create(['password' => $hash]);
+
+      $this->post('/login', ['email' => $user->email, 'password' => 'secret']);
+
+      $this->assertAuthenticatedAs($user);
+      $this->assertNotSame($hash, $user->fresh()->password);
+      $this->assertSame([$hash], $user->passwordHistories()->pluck('password')->all());
+      auth()->logout();
+    }
+  }
+
+  /** @test */
   public function a_user_can_login_with_email_and_password()
   {
     Event::fake();
