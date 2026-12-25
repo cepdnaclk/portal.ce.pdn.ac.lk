@@ -35,6 +35,6 @@ class UpdatePasswordController
   {
     $this->userService->updatePassword($request->user(), $request->validated());
 
-    return redirect()->route('intranet.user.account', ['#password'])->withFlashSuccess(__('Password successfully updated.'));
+    return redirect()->route('intranet.user.account')->withFragment('password')->withFlashSuccess(__('Password successfully updated.'));
   }
 }
