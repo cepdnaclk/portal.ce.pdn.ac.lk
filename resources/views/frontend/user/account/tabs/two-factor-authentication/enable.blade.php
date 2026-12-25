@@ -25,7 +25,7 @@
                                 <div class="text-center">
                                     {!! $qrCode !!}
 
-                                    <p><i class="fa fa-key"> {{ $secret }}</i></p>
+                                    <p><i class="fa fa-key"></i> <code>{{ $secret }}</code></p>
                                 </div>
                             </div><!--col-->
                         </div><!--row-->

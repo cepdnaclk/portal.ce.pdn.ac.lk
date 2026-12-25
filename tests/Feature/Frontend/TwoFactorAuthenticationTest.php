@@ -94,6 +94,15 @@ class TwoFactorAuthenticationTest extends TestCase
   }
 
   /** @test */
+  public function the_setup_key_is_not_inside_the_icon()
+  {
+    $this->actingAs(User::factory()->user()->create());
+
+    // Font Awesome gives an icon a fixed width, so text inside it wraps one letter per line.
+    $this->get(route('frontend.auth.account.2fa.create'))->assertSee('<i class="fa fa-key"></i>', false);
+  }
+
+  /** @test */
   public function a_wrong_code_neither_enables_nor_disables_two_factor_authentication()
   {
     $user = User::factory()->user()->create();
