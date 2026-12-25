@@ -87,7 +87,9 @@ class GalleryService
     $path = "{$basePath}/{$filename}";
 
     // Store original file
-    Storage::disk($disk)->put($path, file_get_contents($file->getRealPath()));
+    // Filesystem returns false on a failed write instead of raising an error
+    $stored = Storage::disk($disk)->put($path, file_get_contents($file->getRealPath()));
+    throw_unless($stored, \RuntimeException::class, 'Failed to store gallery image.');
 
     // Get next order value
     $nextOrder = $imageable->gallery()->max('order') + 1;
@@ -167,7 +169,8 @@ class GalleryService
       }
 
       $sizePath = $galleryImage->getSizePath($sizeName);
-      $disk->put($sizePath, (string) $resizedImage->encode(new AutoEncoder(quality: 90)));
+      $stored = $disk->put($sizePath, (string) $resizedImage->encode(new AutoEncoder(quality: 90)));
+      throw_unless($stored, \RuntimeException::class, 'Failed to store resized gallery image.');
     }
   }
 
