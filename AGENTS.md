@@ -2,7 +2,7 @@
 
 ## Stack
 
-- PHP 8.3+, Laravel 12, Livewire 3, `rappasoft/laravel-livewire-tables` 3, PHPUnit 11, Vue 2, and Laravel Mix 6.
+- PHP 8.3+, Laravel 12, Livewire 3, `rappasoft/laravel-livewire-tables` 3, PHPUnit 11, Vue 3, and Laravel Mix 6.
 - The app keeps the pre-Laravel 11 layout on purpose: register middleware in `app/Http/Kernel.php` and providers in `config/app.php`, not in `bootstrap/app.php`.
 
 ## Project Structure & Module Organization
@@ -10,7 +10,7 @@
 - `app/` contains domain services, HTTP controllers, and console commands; place new logic beside its domain peers to reuse policies.
 - Livewire components stay in `app/Http/Livewire` (set in `config/livewire.php`), not the Livewire 3 default `app/Livewire`. Shared table code is in `app/Http/Livewire/Components`.
 - `app/Support` holds in-app replacements for removed packages: the `Form` facade and `FormBuilder`, and the `Timezone` helper behind `@displayDate`. Extend these instead of adding a package.
-- UI assets live in `resources/js` (Vue 2) and `resources/sass`; Blade layouts in `resources/views` compile to `public/` via Laravel Mix.
+- UI assets live in `resources/js` (Vue 3) and `resources/sass`; Blade layouts in `resources/views` compile to `public/` via Laravel Mix.
 - Register routes under `routes/frontend`, `routes/backend`, `routes/intranet`, or the shared `web.php`/`api.php`; store database artifacts in `database/` and ops helpers in `scripts/`.
 
 ## Build, Test, and Development Commands
