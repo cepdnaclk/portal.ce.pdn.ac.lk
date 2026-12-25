@@ -268,7 +268,7 @@ class TaxonomyTermController extends Controller
     }
     $url = route('dashboard.taxonomy.terms.index', [
       'taxonomy' => $term->taxonomy,
-    ]) . "?table[filters][taxonomy_term]={$term->id}";
+    ]) . "?table-filters[taxonomy_term]={$term->id}";
 
     return redirect($url);
   }

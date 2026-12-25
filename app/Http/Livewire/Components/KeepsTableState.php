@@ -13,21 +13,31 @@ trait KeepsTableState
    */
   public bool $stateRestored = false;
 
-  public function booted(): void
+  /**
+   * Runs on every request, after mount() and after the library has run configure().
+   */
+  public function bootedKeepsTableState(): void
   {
-    parent::booted();
+    $this->setTrimSearchStringEnabled();
 
     if (! $this->stateRestored) {
-      $this->restorePerPage(session($this->getTableName() . '-perPage'));
+      $this->restoreState();
       $this->stateRestored = true;
     }
   }
 
-  public function getSearch(): ?string
+  protected function restoreState(): void
   {
-    $search = parent::getSearch();
+    $this->restorePageSize();
+  }
 
-    return $search === null ? null : trim($search);
+  /**
+   * The library picks a page size before configure() has said which are accepted.
+   */
+  protected function restorePageSize(): void
+  {
+    $this->perPage = $this->getDefaultPerPage();
+    $this->restorePerPage(session($this->getTableName() . '-perPage'));
   }
 
   /**
@@ -37,7 +47,7 @@ trait KeepsTableState
   public function setupPagination(): void
   {
     if (! in_array($this->perPage, $this->getPerPageAccepted(), true)) {
-      $this->setPerPage($this->getPerPageAccepted()[0]);
+      $this->setPerPage($this->getDefaultPerPage());
     }
   }
 

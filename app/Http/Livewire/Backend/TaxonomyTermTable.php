@@ -11,13 +11,12 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 class TaxonomyTermTable extends PersistentStateDataTable
 {
-  public int $perPage = 100;
-
   public function configure(): void
   {
     parent::configure();
 
     $this->setPerPageAccepted([10, 25, 50, 100, -1])
+      ->setDefaultPerPage(100)
       ->setDefaultSort('code', 'asc');
   }
 
@@ -42,7 +41,7 @@ class TaxonomyTermTable extends PersistentStateDataTable
         ->searchable()->sortable(),
       Column::make("Taxonomy Parent", "parent_id")
         ->format(fn($value, $row) => $value !== null
-          ? new HtmlString('<a href="?table[filters][taxonomy_term]=' . e($row->parent->id) . '" class="text-decoration-none">' . e($row->parent->name) . '</a>')
+          ? new HtmlString('<a href="?table-filters[taxonomy_term]=' . e($row->parent->id) . '" class="text-decoration-none">' . e($row->parent->name) . '</a>')
           : 'N/A'),
       Column::make("Created by", "created_by")
         ->sortable()

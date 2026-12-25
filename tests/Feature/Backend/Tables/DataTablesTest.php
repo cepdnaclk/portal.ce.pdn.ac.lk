@@ -37,17 +37,17 @@ class DataTablesTest extends TestCase
 
   private function search($table, string $term)
   {
-    return $table->set('table.search', $term);
+    return $table->set('search', $term);
   }
 
   private function filter($table, string $name, $value)
   {
-    return $table->set("table.filters.{$name}", $value);
+    return $table->set("filterComponents.{$name}", $value);
   }
 
   private function sort($table, string $field, string $direction)
   {
-    return $table->set('table.sorts', [$field => $direction]);
+    return $table->set('sorts', [$field => $direction]);
   }
 
   /**
@@ -103,7 +103,7 @@ class DataTablesTest extends TestCase
     $this->courses();
     $cookie = 'datatable_state_CourseTable';
 
-    Livewire::test(Tables\CourseTable::class)->set('table.search', self::A)->set('perPage', 50);
+    Livewire::test(Tables\CourseTable::class)->set('search', self::A)->set('perPage', 50);
 
     $saved = app('cookie')->queued($cookie)->getValue();
     $this->assertSame(self::A, json_decode($saved, true)['filters']['search']);
@@ -122,7 +122,7 @@ class DataTablesTest extends TestCase
   {
     $this->loginAsAdmin();
     $this->courses();
-    $link = route('dashboard.courses.index') . '?table[filters][academic_program]=undergraduate&table[filters][version]=1';
+    $link = route('dashboard.courses.index') . '?table-filters[academic_program]=undergraduate&table-filters[version]=1';
 
     $this->get(route('dashboard.home'))->assertSee($link);
 
@@ -142,6 +142,16 @@ class DataTablesTest extends TestCase
     session(['table-perPage' => 20]);
 
     Livewire::test($class)->set('perPage', 100)->assertSet('perPage', 100);
+  }
+
+  /** @test */
+  public function a_table_starts_with_its_own_page_size()
+  {
+    $this->loginAsAdmin();
+
+    Livewire::test(Tables\TaxonomyFileTable::class)->assertSet('perPage', 100);
+    Livewire::test(Tables\EventsTable::class)->assertSet('perPage', 10);
+    Livewire::test(Tables\CourseTable::class)->assertSet('perPage', 25);
   }
 
   public static function tablesOutsideTheBaseClass(): array

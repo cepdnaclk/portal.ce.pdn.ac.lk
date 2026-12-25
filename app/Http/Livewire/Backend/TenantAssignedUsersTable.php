@@ -12,8 +12,7 @@ class TenantAssignedUsersTable extends PersistentStateDataTable
 {
   use UserTableColumns;
 
-  public int $perPage = 25;
-  public int $tenantId;
+  public int $tenantId = 0;
 
   public function mount(Tenant $tenant): void
   {
@@ -24,7 +23,8 @@ class TenantAssignedUsersTable extends PersistentStateDataTable
   {
     parent::configure();
 
-    $this->setPerPageAccepted([10, 25, 50, 100, -1]);
+    $this->setPerPageAccepted([10, 25, 50, 100, -1])
+      ->setDefaultPerPage(25);
   }
 
   public function builder(): Builder

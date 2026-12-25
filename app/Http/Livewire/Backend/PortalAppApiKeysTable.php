@@ -9,8 +9,6 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 
 class PortalAppApiKeysTable extends PersistentStateDataTable
 {
-  public int $perPage = 10;
-
   public $portalApp;
 
   public function configure(): void
@@ -18,6 +16,7 @@ class PortalAppApiKeysTable extends PersistentStateDataTable
     parent::configure();
 
     $this->setPerPageAccepted([5, 10, 25, 50, -1])
+      ->setDefaultPerPage(10)
       ->setDefaultSort('created_at', 'desc');
   }
 
