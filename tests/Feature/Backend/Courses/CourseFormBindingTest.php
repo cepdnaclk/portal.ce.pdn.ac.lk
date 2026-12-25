@@ -3,7 +3,9 @@
 namespace Tests\Feature\Backend\Courses;
 
 use App\Domains\AcademicProgram\Course\Models\Course;
+use App\Domains\AcademicProgram\Semester\Models\Semester;
 use App\Http\Livewire\Backend\CreateCourses;
+use App\Http\Livewire\Backend\EditCourses;
 use App\Http\Livewire\Backend\PrerequisiteSelector;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -23,6 +25,47 @@ class CourseFormBindingTest extends TestCase
     foreach (['academicProgram', 'version', 'semester', 'type'] as $field) {
       $form->assertSeeHtml('wire:model.live="' . $field . '"');
     }
+  }
+
+  /** @test */
+  public function marks_and_time_allocation_update_live()
+  {
+    $this->loginAsCourseManager();
+
+    Livewire::test(EditCourses::class, ['course' => $this->course()])
+      ->assertSeeHtml("\$wire.entangle('marks_allocation').live")
+      ->assertSeeHtml("\$wire.entangle('time_allocation').live");
+  }
+
+  /** @test */
+  public function a_course_is_not_saved_until_its_marks_total_100()
+  {
+    $this->loginAsCourseManager();
+    $course = $this->course();
+    $before = $course->fresh()->marks_allocation;
+
+    $form = Livewire::test(EditCourses::class, ['course' => $course])
+      ->set('marks_allocation', ['practicals' => 40, 'end_exam' => 50])
+      ->call('update')
+      ->assertHasErrors('marks_allocation.total')
+      ->assertSet('code', $course->code)
+      ->assertNoRedirect();
+
+    $this->assertSame($before, $course->fresh()->marks_allocation);
+
+    $form->set('marks_allocation', ['practicals' => 50, 'end_exam' => 50])
+      ->assertSet('canUpdate', true)
+      ->call('update')
+      ->assertRedirect(route('dashboard.courses.index'));
+
+    $this->assertSame(['practicals' => 50, 'end_exam' => 50], json_decode($course->fresh()->marks_allocation, true));
+  }
+
+  private function course(): Course
+  {
+    $semester = Semester::factory()->create(['academic_program' => 'undergraduate', 'version' => 1]);
+
+    return Course::factory()->create(['academic_program' => 'undergraduate', 'version' => 1, 'semester_id' => $semester->id]);
   }
 
   /** @test */

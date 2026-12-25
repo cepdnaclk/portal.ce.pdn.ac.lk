@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Domains\Auth\Services\PortalUserProvider;
 use App\Domains\Email\Models\EmailDeliveryLog;
 use App\Policies\EmailDeliveryLogPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -29,6 +31,8 @@ class AuthServiceProvider extends ServiceProvider
   public function boot()
   {
     $this->registerPolicies();
+
+    Auth::provider('portal', fn($app, array $config) => new PortalUserProvider($app['hash'], $config['model']));
 
     // Implicitly grant "Admin" role all permissions
     // This works in the app by using gate-related functions like auth()->user->can() and @can()

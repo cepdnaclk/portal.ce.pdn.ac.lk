@@ -143,10 +143,4 @@ return [
     ],
 
   ],
-
-  'dbal' => [
-    'types' => [
-      'enum' => App\DBAL\Types\VersionEnumType::class,
-    ],
-  ],
 ];

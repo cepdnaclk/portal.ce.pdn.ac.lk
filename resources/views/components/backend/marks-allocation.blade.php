@@ -1,5 +1,5 @@
 <div class="col-12 col-sm-6" x-data="{
-    marks_allocation: $wire.entangle('marks_allocation'),
+    marks_allocation: $wire.entangle('marks_allocation').live,
     totalIsValid: true,
     isEmpty: true, // Track whether all fields are empty
     isValidInput(key) {
@@ -58,7 +58,8 @@
                     </div>
                     <div class="input-group mb-3 col ms-3">
                         <input type="number" value="0" class="form-control" aria-describedby="key"
-                            :class="!isValidInput(key).valid ? 'is-invalid' : ''" x-model.number="marks_allocation[key]" min="0" max="100">
+                            :class="!isValidInput(key).valid ? 'is-invalid' : ''" x-model.number="marks_allocation[key]"
+                            min="0" max="100">
                         <span class="input-group-text" id="key">%</span>
                         <div class="invalid-feedback" x-text="isValidInput(key).message"></div>
                     </div>

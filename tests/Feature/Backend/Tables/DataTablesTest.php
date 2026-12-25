@@ -66,7 +66,7 @@ class DataTablesTest extends TestCase
     [$alpha, $bravo] = $case === 'taxonomyFiles' ? [strtolower(self::A), strtolower(self::B)] : [self::A, self::B];
 
     // perPage: seeded rows would otherwise push ALPHA/BRAVO off the first page
-    $make = fn () => Livewire::test($class, $params)->set('perPage', 50);
+    $make = fn() => Livewire::test($class, $params)->set('perPage', 50);
 
     $make()->assertSee($alpha)->assertSee($bravo);
 
@@ -129,9 +129,35 @@ class DataTablesTest extends TestCase
     $this->get($link)->assertSee(self::A)->assertDontSee(self::B);
   }
 
+  /** @test */
+  public function each_table_remembers_its_own_page_size()
+  {
+    $this->loginAsAdmin();
+
+    Livewire::test(Tables\EventsTable::class)->set('perPage', 5);
+    Livewire::test(Tables\AnnouncementTable::class)->set('perPage', 100);
+
+    Livewire::test(Tables\EventsTable::class)->assertSet('perPage', 5);
+    Livewire::test(Tables\AnnouncementTable::class)->assertSet('perPage', 100);
+  }
+
+  /** @test */
+  public function a_page_size_in_the_url_wins_over_the_saved_one()
+  {
+    $this->loginAsAdmin();
+    Livewire::test(Tables\AnnouncementTable::class)->set('perPage', 50);
+
+    Livewire::withQueryParams(['tableperPage' => 100])
+      ->test(Tables\AnnouncementTable::class)->assertSet('perPage', 100);
+
+    // A size the table does not offer is ignored.
+    Livewire::withQueryParams(['tableperPage' => 7])
+      ->test(Tables\AnnouncementTable::class)->assertSet('perPage', 50);
+  }
+
   /**
-   * All tables share the page size session key, so a size another table offers
-   * must not undo the user's choice here.
+   * The library shares one page size session key between all tables, so a size
+   * another table offers must not undo the user's choice here.
    *
    * @dataProvider tablesOutsideTheBaseClass
    * @test
@@ -154,6 +180,25 @@ class DataTablesTest extends TestCase
     Livewire::test(Tables\CourseTable::class)->assertSet('perPage', 25);
   }
 
+  /**
+   * A select with no matching option posts an empty string, which Livewire
+   * turns into null for an int property.
+   *
+   * @dataProvider tablesWithDefaultPageSize
+   * @test
+   */
+  public function an_empty_page_size_falls_back_to_the_default(string $class, int $default)
+  {
+    $this->loginAsAdmin();
+
+    Livewire::test($class)->set('perPage', '')->assertSet('perPage', $default);
+  }
+
+  public static function tablesWithDefaultPageSize(): array
+  {
+    return [[Tables\SemesterTable::class, 25], [Tables\TaxonomyTable::class, 25]];
+  }
+
   public static function tablesOutsideTheBaseClass(): array
   {
     return [[Tables\AnnouncementTable::class], [Tables\TaxonomyTable::class]];
@@ -173,10 +218,26 @@ class DataTablesTest extends TestCase
   public static function tables(): array
   {
     return collect([
-      'announcements', 'articles', 'courses', 'emailDeliveryLogs', 'events', 'news', 'apiKeys',
-      'portalApps', 'roleAssignedUsers', 'roles', 'semesters', 'taxonomyFiles', 'taxonomyLists',
-      'taxonomyPages', 'taxonomies', 'taxonomyTerms', 'tenantAssignedUsers', 'tenants', 'users',
-    ])->mapWithKeys(fn ($case) => [$case => [$case]])->all();
+      'announcements',
+      'articles',
+      'courses',
+      'emailDeliveryLogs',
+      'events',
+      'news',
+      'apiKeys',
+      'portalApps',
+      'roleAssignedUsers',
+      'roles',
+      'semesters',
+      'taxonomyFiles',
+      'taxonomyLists',
+      'taxonomyPages',
+      'taxonomies',
+      'taxonomyTerms',
+      'tenantAssignedUsers',
+      'tenants',
+      'users',
+    ])->mapWithKeys(fn($case) => [$case => [$case]])->all();
   }
 
   private function spec(string $class, ?array $filter, ?string $sort, array $params = []): array

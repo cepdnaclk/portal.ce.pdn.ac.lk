@@ -234,6 +234,9 @@ class EditCourses extends Component
   {
     try {
       $this->validateCurrentStep();
+      if ($this->getErrorBag()->has('marks_allocation.total')) {
+        return; // Do not save if the marks total is invalid
+      }
       $this->updateCourse();
       return redirect()->route('dashboard.courses.index')->with('Success', 'Course updated successfully.');
     } catch (\Exception $e) {

@@ -1,5 +1,5 @@
 <div class="col-12 col-sm-6" x-data="{
-    time_allocation: $wire.entangle('time_allocation'),
+    time_allocation: $wire.entangle('time_allocation').live,
     isValidInput(key) {
         const value = Number(this.time_allocation[key]);
         // If the value is null, undefined, or an empty string, consider it valid

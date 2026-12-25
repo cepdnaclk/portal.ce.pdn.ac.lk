@@ -61,7 +61,8 @@ return [
 
   'providers' => [
     'users' => [
-      'driver' => 'eloquent',
+      // Eloquent, but a login rehash is not logged as a password change (see PortalUserProvider).
+      'driver' => 'portal',
       'model' => App\Domains\Auth\Models\User::class,
     ],
 
