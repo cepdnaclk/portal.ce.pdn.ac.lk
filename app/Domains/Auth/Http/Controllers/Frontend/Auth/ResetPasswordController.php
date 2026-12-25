@@ -5,8 +5,10 @@ namespace App\Domains\Auth\Http\Controllers\Frontend\Auth;
 use Illuminate\Validation\Rules\Password;
 use App\Domains\Auth\Rules\UnusedPassword;
 use App\Providers\RouteServiceProvider;
+use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Foundation\Auth\ResetsPasswords;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * Class ResetPasswordController.
@@ -24,7 +26,9 @@ class ResetPasswordController
     |
     */
 
-  use ResetsPasswords;
+  use ResetsPasswords {
+    sendResetResponse as sendSignedInResetResponse;
+  }
 
   /**
    * Where to redirect users after resetting their password.
@@ -39,6 +43,41 @@ class ResetPasswordController
   public function redirectPath()
   {
     return route(homeRoute());
+  }
+
+  /**
+   * A reset link proves access to the email address only, so do not sign in users
+   * with two-factor authentication. They sign in with their code.
+   *
+   * @param  \App\Domains\Auth\Models\User  $user
+   * @param  string  $password
+   * @return void
+   */
+  protected function resetPassword($user, $password)
+  {
+    $this->setUserPassword($user, $password);
+    $user->setRememberToken(Str::random(60));
+    $user->save();
+
+    event(new PasswordReset($user));
+
+    if (! $user->hasTwoFactorEnabled()) {
+      $this->guard()->login($user);
+    }
+  }
+
+  /**
+   * @param  \Illuminate\Http\Request  $request
+   * @param  string  $response
+   * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\JsonResponse
+   */
+  protected function sendResetResponse(Request $request, $response)
+  {
+    if ($this->guard()->guest() && ! $request->wantsJson()) {
+      return redirect()->route('frontend.auth.login')->withFlashSuccess(trans($response));
+    }
+
+    return $this->sendSignedInResetResponse($request, $response);
   }
 
   /**

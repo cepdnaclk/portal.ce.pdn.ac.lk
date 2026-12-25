@@ -29,7 +29,9 @@ class LoginController
     |
     */
 
-  use AuthenticatesUsers;
+  use AuthenticatesUsers {
+    throttleKey as typedThrottleKey;
+  }
 
   /** Wrong two-factor codes allowed per account and hour, from any address. */
   private const MAX_CODE_ATTEMPTS = 10;
@@ -139,7 +141,20 @@ class LoginController
   }
 
   /**
-   * The login throttle counts per address and typed email, so it does not stop code
+   * Throttle per matched account, not per typed email. The database collation can
+   * match many spellings of an email (invisible characters, accents) to one account.
+   */
+  protected function throttleKey(Request $request)
+  {
+    $user = $this->guard()->getProvider()->retrieveByCredentials($this->credentials($request));
+
+    return $user
+      ? 'login|' . $user->getAuthIdentifier() . '|' . $request->ip()
+      : $this->typedThrottleKey($request);
+  }
+
+  /**
+   * The login throttle counts per address and account, so it does not stop code
    * guessing from many addresses. This one counts per account, before the code is
    * checked, and only for a correct password so that others cannot lock a user out.
    *
