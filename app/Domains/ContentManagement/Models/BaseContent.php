@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
@@ -19,10 +20,6 @@ abstract class BaseContent extends Model
 {
   use HasFactory,
     LogsActivity;
-
-
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
 
   /**
    * Get thumbnail image URL, with dummy fallback.
@@ -84,5 +81,10 @@ abstract class BaseContent extends Model
   public function coverImage(): MorphOne
   {
     return $this->morphOne(GalleryImage::class, 'imageable')->where('is_cover', true);
+  }
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
   }
 }

@@ -26,6 +26,26 @@
         </x-slot>
     </x-backend.card>
 
+    <form method="POST" action="{{ route('dashboard.services.apps.scopes', $portalApp) }}">
+        @csrf
+        @method('PUT')
+        <x-backend.card>
+            <x-slot name="header">
+                Scopes
+            </x-slot>
+
+            <x-slot name="body">
+                <p class="text-muted">@lang('The services that the API keys of this app may use.')</p>
+                @include('backend.portal-apps.scope-checkboxes', ['selected' => $portalApp->scopes ?? []])
+            </x-slot>
+            <x-slot name="footer">
+                <button class="btn btn-primary btn-w-150 float-end ms-2" type="submit">
+                    @lang('Save')
+                </button>
+            </x-slot>
+        </x-backend.card>
+    </form>
+
     <form method="POST" action="{{ route('dashboard.services.apps.keys.generate', $portalApp) }}">
         <x-backend.card>
             <x-slot name="header">

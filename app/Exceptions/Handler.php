@@ -57,6 +57,11 @@ class Handler extends ExceptionHandler
    */
   public function render($request, Throwable $exception)
   {
+    // API clients need the status code and JSON, never a redirect
+    if ($request->is('api/*')) {
+      return parent::render($request, $exception);
+    }
+
     if ($exception instanceof UnauthorizedException) {
       return redirect()
         ->route(homeRoute())
@@ -76,5 +81,17 @@ class Handler extends ExceptionHandler
     }
 
     return parent::render($request, $exception);
+  }
+
+  /**
+   * API routes answer in JSON even without an Accept header.
+   *
+   * @param  \Illuminate\Http\Request  $request
+   * @param  \Throwable  $e
+   * @return bool
+   */
+  protected function shouldReturnJson($request, Throwable $e)
+  {
+    return $request->is('api/*') || parent::shouldReturnJson($request, $e);
   }
 }

@@ -8,6 +8,7 @@ use App\Domains\AcademicProgram\Course\Models\Course;
 use App\Domains\AcademicProgram\Semester\Models\Traits\Scope\SemesterScope;
 use Database\Factories\SemesterFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class Semester extends AcademicProgram
@@ -15,9 +16,6 @@ class Semester extends AcademicProgram
   use SemesterScope,
     HasFactory,
     LogsActivity;
-
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
 
   protected $guarded = ['id'];
 
@@ -32,7 +30,6 @@ class Semester extends AcademicProgram
     'created_by' => 'integer',
     'updated_by' => 'integer',
   ];
-
 
   public function getLatestCurriculumAttribute()
   {
@@ -63,5 +60,10 @@ class Semester extends AcademicProgram
   protected static function newFactory()
   {
     return SemesterFactory::new();
+  }
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
   }
 }

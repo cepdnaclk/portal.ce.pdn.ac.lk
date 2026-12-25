@@ -15,9 +15,10 @@ class ApiKeyAuthenticate
    *
    * @param  \Illuminate\Http\Request  $request
    * @param  \Closure  $next
+   * @param  string  $scope  Required, so that a route cannot be left open to every key
    * @return mixed
    */
-  public function handle(Request $request, Closure $next)
+  public function handle(Request $request, Closure $next, string $scope)
   {
     $providedKey = $request->header('X-API-KEY');
 
@@ -39,6 +40,11 @@ class ApiKeyAuthenticate
       return response()->json(['message' => 'Unauthorized. API key was expired or revoked.'], Response::HTTP_UNAUTHORIZED);
     }
 
+    if (!$apiKey->portalApp->hasScope($scope)) {
+      $this->logFailure($request, 'missing_scope', $hash);
+      return response()->json(['message' => "Forbidden. This API key does not have the {$scope} scope."], Response::HTTP_FORBIDDEN);
+    }
+
     $apiKey->forceFill(['last_used_at' => now()])->save();
 
     $request->attributes->set('apiKey', $apiKey);
@@ -49,7 +55,7 @@ class ApiKeyAuthenticate
 
   protected function logFailure(Request $request, string $reason, ?string $hash = null): void
   {
-    Log::warning('Email API auth failed', [
+    Log::warning('API key auth failed', [
       'reason' => $reason,
       'ip' => $request->ip(),
       'user_agent' => $request->userAgent(),

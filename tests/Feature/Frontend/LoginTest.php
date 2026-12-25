@@ -5,6 +5,7 @@ namespace Tests\Feature\Frontend;
 use App\Domains\Auth\Events\User\UserLoggedIn;
 use App\Domains\Auth\Models\User;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -25,6 +26,44 @@ class LoginTest extends TestCase
     $response = $this->post('/login');
 
     $response->assertSessionHasErrors(['email', 'password']);
+  }
+
+  /** @test */
+  public function signing_in_moves_the_password_to_the_configured_cost_without_counting_as_a_change()
+  {
+    // single_login rewrites the hash too, so keep it out of this.
+    config(['boilerplate.access.user.single_login' => false]);
+
+    // A hash at another cost than the configured one, as after a BCRYPT_ROUNDS change.
+    $hash = password_hash('secret', PASSWORD_BCRYPT, ['cost' => 5]);
+    $changedAt = now()->subMonth()->startOfSecond();
+    $user = User::factory()->user()->create(['email' => 'old@example.com', 'password' => $hash, 'password_changed_at' => $changedAt]);
+
+    $this->post('/login', ['email' => 'old@example.com', 'password' => 'secret']);
+
+    $this->assertAuthenticatedAs($user);
+    $this->assertFalse(Hash::needsRehash($user->fresh()->password));
+    $this->assertEquals($changedAt, $user->fresh()->password_changed_at);
+  }
+
+  /** @test */
+  public function signing_in_does_not_add_to_the_password_history()
+  {
+    config(['boilerplate.access.user.password_history' => 3]);
+
+    // Laravel rewrites the hash when the cost differs, and single_login does so on every login.
+    foreach ([false, true] as $singleLogin) {
+      config(['boilerplate.access.user.single_login' => $singleLogin]);
+      $hash = password_hash('secret', PASSWORD_BCRYPT, ['cost' => 5]);
+      $user = User::factory()->user()->create(['password' => $hash]);
+
+      $this->post('/login', ['email' => $user->email, 'password' => 'secret']);
+
+      $this->assertAuthenticatedAs($user);
+      $this->assertNotSame($hash, $user->fresh()->password);
+      $this->assertSame([$hash], $user->passwordHistories()->pluck('password')->all());
+      auth()->logout();
+    }
   }
 
   /** @test */

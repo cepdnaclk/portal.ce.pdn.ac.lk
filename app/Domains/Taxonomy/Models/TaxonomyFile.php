@@ -2,10 +2,10 @@
 
 namespace App\Domains\Taxonomy\Models;
 
-
 use App\Domains\Auth\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Database\Factories\TaxonomyFileFactory;
 use Str;
@@ -14,9 +14,6 @@ use App\Domains\Tenant\Models\Tenant;
 class TaxonomyFile extends Model
 {
   use HasFactory, LogsActivity;
-
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
 
   protected $fillable = [
     'file_name',
@@ -108,5 +105,10 @@ class TaxonomyFile extends Model
   protected static function newFactory()
   {
     return TaxonomyFileFactory::new();
+  }
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
   }
 }

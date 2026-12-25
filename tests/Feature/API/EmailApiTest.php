@@ -34,6 +34,7 @@ class EmailApiTest extends TestCase
     $portalApp = PortalApp::create([
       'name' => 'System A',
       'status' => PortalApp::STATUS_ACTIVE,
+      'scopes' => ['email'],
     ]);
 
     [, $plainKey] = ApiKey::issue($portalApp);
@@ -77,6 +78,7 @@ class EmailApiTest extends TestCase
     $portalApp = PortalApp::create([
       'name' => 'System A',
       'status' => PortalApp::STATUS_ACTIVE,
+      'scopes' => ['email'],
     ]);
 
     [$apiKey, $plainKey] = ApiKey::issue($portalApp);
@@ -102,6 +104,7 @@ class EmailApiTest extends TestCase
     $portalApp = PortalApp::create([
       'name' => 'System A',
       'status' => PortalApp::STATUS_ACTIVE,
+      'scopes' => ['email'],
     ]);
 
     [, $plainKey] = ApiKey::issue($portalApp);
@@ -125,11 +128,13 @@ class EmailApiTest extends TestCase
     $portalAppA = PortalApp::create([
       'name' => 'System A',
       'status' => PortalApp::STATUS_ACTIVE,
+      'scopes' => ['email'],
     ]);
 
     $portalAppB = PortalApp::create([
       'name' => 'System B',
       'status' => PortalApp::STATUS_ACTIVE,
+      'scopes' => ['email'],
     ]);
 
     [, $keyA] = ApiKey::issue($portalAppA);
@@ -180,6 +185,7 @@ class EmailApiTest extends TestCase
     $portalApp = PortalApp::create([
       'name' => 'System A',
       'status' => PortalApp::STATUS_ACTIVE,
+      'scopes' => ['email'],
     ]);
 
     [, $plainKey] = ApiKey::issue($portalApp);

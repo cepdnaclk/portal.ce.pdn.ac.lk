@@ -10,6 +10,7 @@ OpenAPI 3.0 JSON documents generated from the current Laravel routes.
 - [Academics](./api/academics.json)
 - [Taxonomy](./api/taxonomy.json)
 - [Emails](./api/email.json)
+- [Inventory](./api/inventory.json)
 
 OpenAPI 3.0 JSON documents for the tenant-scoped v2 endpoints.
 
@@ -37,3 +38,4 @@ OpenAPI 3.0 JSON documents for the tenant-scoped v2 endpoints.
 - [Articles](./features/articles.md) - Tenant-scoped rich-text content items with image embedding support.
 - [Backups](./features/backups.md) - Backup and restore commands with Google Drive integration.
 - [Email API](./features/email-api.md) - Email sending API.
+- [Inventory](./features/inventory.md) - Components, consumables and equipment.

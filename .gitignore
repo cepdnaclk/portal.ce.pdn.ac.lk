@@ -36,3 +36,6 @@ _ide_helper.php
 backups/*
 
 .php-cs-fixer.cache
+
+# AI Agent tools
+plan.md
