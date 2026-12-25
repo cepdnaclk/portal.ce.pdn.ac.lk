@@ -10,6 +10,8 @@ git fetch origin
 sudo git pull
 
 echo "Running: composer install in dev-mode"
+# Caches from the previous release can name packages that no longer exist.
+rm -f bootstrap/cache/*.php
 composer install --no-interaction
 
 echo "Running: pnpm install"
@@ -22,6 +24,9 @@ pnpm run dev
 # echo "Running: Unit test"
 # touch database/database.sqlite
 # php artisan test
+
+echo "Running: migrate the database (no seed)"
+php artisan migrate --force
 
 echo "Running: Optimizing the app with caching"
 php artisan permission:cache-reset

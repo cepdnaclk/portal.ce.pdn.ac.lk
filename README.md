@@ -157,6 +157,10 @@ Ex:
 sudo sh ./scripts/deploy-prod.sh
 ```
 
+Do not change `APP_KEY` on a deployed site: stored two-factor secrets are encrypted with it, and users with 2FA enabled could no longer log in. Restoring a database backup needs the same key.
+
+To roll back the Laravel 10 release, undo the migrations **while the new code is still deployed**, then deploy the old code. Old code cannot read the encrypted secrets, and it does not contain the migration that decrypts them. Check `php artisan migrate:status` first, and roll back both migrations of the release (the two-factor and the Sanctum one).
+
 #### Resource Routes - Standard Pattern
 
 | Verb   | URI                    | Action  | Route Name     |

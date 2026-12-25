@@ -29,6 +29,8 @@ The public auth routes provide:
 
 The middleware `App\Domains\Auth\Http\Middleware\TwoFactorAuthenticationStatus` enforces whether a user must have 2FA enabled/disabled before accessing a route. In the backend, 2FA enforcement can be toggled via `boilerplate.access.user.admin_requires_2fa`.
 
+Login has two steps. After a correct password, `LoginController` shows the code form and keeps the encrypted credentials in the session for the next request only, which carries just the code. Only this password login checks the code: social login, password reset and "Login As" do not.
+
 ## Password expiry
 
 Routes under `password/expired` allow a user to reset an expired password. The `password.expires` middleware is applied to authenticated routes to redirect expired accounts to the update flow.

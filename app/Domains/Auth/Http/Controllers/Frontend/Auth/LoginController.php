@@ -7,6 +7,11 @@ use App\Rules\Captcha;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Session\EncryptedStore;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
+use Laragear\TwoFactor\TwoFactorLoginHelper;
 
 /**
  * Class LoginController.
@@ -25,6 +30,9 @@ class LoginController
     */
 
   use AuthenticatesUsers;
+
+  /** Wrong two-factor codes allowed per account and hour, from any address. */
+  private const MAX_CODE_ATTEMPTS = 10;
 
   /**
    * Where to redirect users after login.
@@ -56,6 +64,10 @@ class LoginController
    */
   protected function validateLogin(Request $request)
   {
+    if ($this->resumePendingLogin($request)) {
+      return;
+    }
+
     $request->validate([
       $this->username() => ['required', 'max:255', 'string'],
       'password' => ['required', 'string', 'max:100'],
@@ -66,26 +78,100 @@ class LoginController
   }
 
   /**
-   * Overidden for 2FA
-   * https://github.com/DarkGhostHunter/Laraguard#protecting-the-login.
+   * After a correct password the two-factor package keeps the encrypted credentials
+   * in the session for the next request, which carries only the code.
    *
+   * Put them back on the request, so attempts are throttled under the same account
+   * as the password step and single_login still has the password.
+   */
+  private function resumePendingLogin(Request $request): bool
+  {
+    $session = $request->session();
+    $key = config('two-factor.login.key');
+    $credentials = $session->get("$key.credentials");
+
+    if (! $credentials || $request->hasAny([$this->username(), 'password'])) {
+      // A new login must not inherit "remember me" from an abandoned one.
+      $session->forget($key);
+
+      return false;
+    }
+
+    // The package leaves encryption to the session when the session is encrypted.
+    $request->merge($session instanceof EncryptedStore
+      ? $credentials
+      : array_map([Crypt::class, 'decryptString'], $credentials));
+
+    return true;
+  }
+
+  /**
    * Attempt to log the user into the application.
+   *
+   * Do not use the guard's own attempt() here: it does not check the two-factor code.
    *
    * @param  \Illuminate\Http\Request  $request
    * @return bool
    */
   protected function attemptLogin(Request $request)
   {
+    $codeKey = $this->limitCodeAttempts($request);
+
     try {
-      return $this->guard()->attempt(
+      // Not the Auth2FA facade, which keeps the first request it was resolved with.
+      $loggedIn = app(TwoFactorLoginHelper::class)->attempt(
         $this->credentials($request),
         $request->filled('remember')
       );
+
+      if ($loggedIn && $codeKey) {
+        RateLimiter::clear($codeKey);
+      }
+
+      return $loggedIn;
     } catch (HttpResponseException $exception) {
+      // The password was correct, but the code is missing (403) or wrong (422).
       $this->incrementLoginAttempts($request);
+      $exception->getResponse()->setStatusCode($request->filled('2fa_code') ? 422 : 403);
 
       throw $exception;
     }
+  }
+
+  /**
+   * The login throttle counts per address and typed email, so it does not stop code
+   * guessing from many addresses. This one counts per account, before the code is
+   * checked, and only for a correct password so that others cannot lock a user out.
+   *
+   * @return string|null The limiter key, to clear after a successful login.
+   *
+   * @throws \Illuminate\Validation\ValidationException
+   */
+  private function limitCodeAttempts(Request $request): ?string
+  {
+    if (! $request->filled('2fa_code')) {
+      return null;
+    }
+
+    $provider = $this->guard()->getProvider();
+    $credentials = $this->credentials($request);
+    $user = $provider->retrieveByCredentials($credentials);
+
+    if (! $user || ! $provider->validateCredentials($user, $credentials)) {
+      return null;
+    }
+
+    $key = '2fa-code|' . $user->getAuthIdentifier();
+
+    if (RateLimiter::hit($key, 3600) > self::MAX_CODE_ATTEMPTS) {
+      $seconds = RateLimiter::availableIn($key);
+
+      throw ValidationException::withMessages([
+        $this->username() => [__('auth.throttle', ['seconds' => $seconds, 'minutes' => ceil($seconds / 60)])],
+      ]);
+    }
+
+    return $key;
   }
 
   /**

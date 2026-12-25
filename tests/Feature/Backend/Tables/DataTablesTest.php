@@ -144,7 +144,7 @@ class DataTablesTest extends TestCase
     Livewire::test($class)->set('perPage', 100)->assertSet('perPage', 100);
   }
 
-  public function tablesOutsideTheBaseClass(): array
+  public static function tablesOutsideTheBaseClass(): array
   {
     return [[Tables\AnnouncementTable::class], [Tables\TaxonomyTable::class]];
   }
@@ -160,7 +160,7 @@ class DataTablesTest extends TestCase
       ->assertDontSee(self::B);
   }
 
-  public function tables(): array
+  public static function tables(): array
   {
     return collect([
       'announcements', 'articles', 'courses', 'emailDeliveryLogs', 'events', 'news', 'apiKeys',
