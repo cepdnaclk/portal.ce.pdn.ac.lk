@@ -5,6 +5,8 @@ namespace Tests\Feature\Backend\Services;
 use App\Domains\Auth\Models\User;
 use App\Domains\Email\Models\ApiKey;
 use App\Domains\Email\Models\PortalApp;
+use App\Http\Livewire\Backend\PortalAppTable;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class PortalAppScopeTest extends TestCase
@@ -56,6 +58,16 @@ class PortalAppScopeTest extends TestCase
       ->assertSessionHasNoErrors();
 
     $this->assertSame(['inventory'], PortalApp::firstWhere('name', 'New')->scopes);
+  }
+
+  public function test_the_app_table_lists_scopes()
+  {
+    $this->loginAsAppsManager();
+    $this->app_with(['inventory']);
+
+    Livewire::test(PortalAppTable::class)
+      ->assertSeeHtml('<span class="badge bg-info">Inventory</span>')
+      ->assertDontSeeHtml('<span class="text-muted">None</span>');
   }
 
   public function test_scopes_can_be_changed_and_cleared()

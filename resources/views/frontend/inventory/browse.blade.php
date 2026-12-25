@@ -3,8 +3,7 @@
 @section('title', $title)
 
 @section('content')
-    {{-- v-pre: titles and fields come from users, so Vue must not compile them --}}
-    <div class="container py-4" v-pre>
+    <div class="container py-4">
         <div class="d-flex justify-content-between align-items-center">
             <h3 class="mb-0">{{ $title }}</h3>
             @if ($items === null)

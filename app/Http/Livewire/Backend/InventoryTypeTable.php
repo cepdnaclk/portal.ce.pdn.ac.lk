@@ -5,17 +5,21 @@ namespace App\Http\Livewire\Backend;
 use App\Domains\Inventory\InventoryKind;
 use App\Http\Livewire\Components\PersistentStateDataTable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 use Rappasoft\LaravelLivewireTables\Views\Column;
 
 class InventoryTypeTable extends PersistentStateDataTable
 {
-  public array $perPageAccepted = [25, 50, 100];
-  public bool $perPageAll = true;
-
-  public string $defaultSortColumn = 'id';
-  public string $defaultSortDirection = 'asc';
-
   public $kind;
+
+  public function configure(): void
+  {
+    parent::configure();
+
+    $this->setPerPageAccepted([25, 50, 100, -1])
+      ->setDefaultPerPage(25)
+      ->setDefaultSort('id', 'asc');
+  }
 
   public function mount($kind)
   {
@@ -31,22 +35,25 @@ class InventoryTypeTable extends PersistentStateDataTable
   {
     return [
       Column::make('Code', 'id')
-        ->sortable(),
+        ->sortable()
+        ->format(fn($value, $row) => $row->inventoryCode()),
       Column::make('Title', 'title')
         ->searchable()->sortable(),
-      Column::make('Parent'),
-      Column::make('Description'),
-      Column::make('Actions'),
+      Column::make('Parent')
+        ->label(fn($row) => $row->parent?->title),
+      Column::make('Description', 'description')
+        ->format(fn($value) => Str::limit((string) $value, 100)),
+      Column::make('Actions')
+        ->label(fn($row) => view('backend.inventory.table-actions', [
+          'section' => 'types',
+          'kind' => $this->kind,
+          'id' => $row->id,
+        ])),
     ];
   }
 
-  public function query(): Builder
+  public function builder(): Builder
   {
     return InventoryKind::get($this->kind)['type']::query()->with('parent');
-  }
-
-  public function rowView(): string
-  {
-    return 'backend.inventory.types.index-table-row';
   }
 }

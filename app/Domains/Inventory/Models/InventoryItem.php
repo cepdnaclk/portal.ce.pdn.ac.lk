@@ -5,6 +5,7 @@ namespace App\Domains\Inventory\Models;
 use App\Domains\Inventory\Models\Traits\HasThumbnail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
@@ -44,15 +45,17 @@ abstract class InventoryItem extends Model
     'number' => 'nullable|numeric|min:0|max:99999999',
   ];
 
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
-
   protected $casts = [
     'type_id' => 'integer',
     'quantity' => 'integer',
     'price' => 'decimal:2',
     'isElectrical' => 'boolean',
   ];
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
+  }
 
   /**
    * name => ['label' => ..., 'input' => ..., 'rules' => ...]

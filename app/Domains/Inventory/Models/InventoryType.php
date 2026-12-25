@@ -6,6 +6,7 @@ use App\Domains\Inventory\Models\Traits\HasThumbnail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
@@ -17,12 +18,14 @@ abstract class InventoryType extends Model
     HasThumbnail,
     LogsActivity;
 
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
-
   protected $fillable = ['parent_id', 'title', 'subtitle', 'description', 'thumb'];
 
   protected $casts = ['parent_id' => 'integer'];
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
+  }
 
   public function parent()
   {

@@ -2,56 +2,77 @@
 
 namespace App\Http\Livewire\Backend;
 
+use App\Http\Livewire\Components\KeepsTableState;
 use App\Support\Concerns\ResolvesAvailableTenants;
 use App\Domains\Announcement\Models\Announcement;
 use Illuminate\Database\Eloquent\Builder;
 use Rappasoft\LaravelLivewireTables\DataTableComponent;
 use Rappasoft\LaravelLivewireTables\Views\Column;
-use Rappasoft\LaravelLivewireTables\Views\Filter;
+use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 class AnnouncementTable extends DataTableComponent
 {
-  use ResolvesAvailableTenants;
+  use KeepsTableState, ResolvesAvailableTenants;
 
   protected string $tenantSortColumn = 'slug';
 
-  public array $perPageAccepted = [25, 50, 100];
-  public bool $perPageAll = true;
-
-  public string $defaultSortColumn = 'starts_at';
-  public string $defaultSortDirection = 'desc';
-
-  public function mount(): void
+  public function configure(): void
   {
-    $tenantIds = $this->getAvailableTenantIds();
-    if (count($tenantIds) === 1 && empty($this->filters['tenant'])) {
-      $this->filters['tenant'] = $tenantIds[0];
-    }
+    $this->setPrimaryKey('id')
+      ->setSingleSortingDisabled()
+      ->setColumnSelectDisabled()
+      // Row actions and formatters need the id and other columns that are not shown.
+      ->setAdditionalSelects('announcements.*')
+      ->setPerPageAccepted([25, 50, 100, -1])
+      ->setDefaultSort('starts_at', 'desc');
   }
 
   public function columns(): array
   {
+    $canEdit = fn() => auth()->user()->hasAllAccess()
+      || auth()->user()->hasPermissionTo('user.access.editor.announcements');
+
     return [
       Column::make("Display", "area")
-        ->sortable(),
-      Column::make("Type", "type"),
+        ->sortable()
+        ->format(fn($value) => match ($value) {
+          Announcement::TYPE_FRONTEND => 'Frontend',
+          Announcement::TYPE_BACKEND => 'Backend',
+          default => 'Both',
+        }),
+      Column::make("Type", "type")
+        ->format(function ($value) {
+          [$icon, $class] = [
+            'info' => ['fa-info-circle', 'text-info'],
+            'danger' => ['fa-exclamation-circle', 'text-danger'],
+            'warning' => ['fa-exclamation-triangle', 'text-warning'],
+            'success' => ['fa-check-circle', 'text-success'],
+          ][$value] ?? ['fa-circle', 'text-secondary'];
+          $label = e(Announcement::types()[$value] ?? 'Unknown');
+
+          return "<i class=\"fas {$icon} {$class}\" title=\"{$label}\" aria-label=\"{$label}\"></i>";
+        })
+        ->html(),
       Column::make("Message", "message")
         ->searchable(),
       Column::make("Enabled", "enabled")
         ->sortable()
-        ->format(function (Announcement $announcement) {
-          return view('backend.announcement.enabled-toggle', ['announcement' => $announcement]);
-        }),
-      Column::make("Tenant", "tenant.name"),
+        ->format(fn($value, $row) => view('backend.announcements.enabled-toggle', ['row' => $row, 'canEdit' => $canEdit()])),
+      Column::make("Tenant")
+        ->label(fn($row) => $row->tenant?->name ?? '-'),
       Column::make("Start", "starts_at")
         ->sortable(),
       Column::make("End", "ends_at")
         ->sortable(),
       Column::make("Actions")
+        ->label(fn($row) => $canEdit() ? view('backend.includes.partials.table-actions', [
+          'edit' => route('dashboard.announcements.edit', $row),
+          'delete' => route('dashboard.announcements.delete', $row),
+        ]) : ''),
     ];
   }
 
-  public function query(): Builder
+  public function builder(): Builder
   {
     $tenantIds = $this->getAvailableTenantIds();
 
@@ -63,10 +84,7 @@ class AnnouncementTable extends DataTableComponent
       ->with('tenant')
       ->when(! auth()->user()?->hasAllAccess(), function ($query) use ($tenantIds) {
         $query->whereIn('tenant_id', $tenantIds);
-      })
-      ->when($this->getFilter('tenant'), fn($query, $tenantId) => $query->where('tenant_id', $tenantId))
-      ->when($this->getFilter('area'), fn($query, $area) => $query->forArea($area))
-      ->when($this->getFilter('type'), fn($query, $type) => $query->where('type', $type));
+      });
   }
 
   public function toggleEnable($announcementId)
@@ -89,8 +107,9 @@ class AnnouncementTable extends DataTableComponent
     $filters = [];
 
     if ($tenants->count() > 1) {
-      $filters['tenant'] = Filter::make('Tenant')
-        ->select(['' => 'Any'] + $tenants->pluck('name', 'id')->toArray());
+      $filters[] = SelectFilter::make('Tenant')
+        ->options(['' => 'Any'] + $tenants->pluck('name', 'id')->toArray())
+        ->filter(fn(Builder $query, $value) => $query->where('tenant_id', $value));
     }
 
     $type = ["" => "Any"];
@@ -104,15 +123,12 @@ class AnnouncementTable extends DataTableComponent
 
 
     return array_merge($filters, [
-      'area' => Filter::make('Display Area')
-        ->select($area),
-      'type' => Filter::make('Type')
-        ->select($type),
+      SelectFilter::make('Display Area', 'area')
+        ->options($area)
+        ->filter(fn(Builder $query, $value) => $query->forArea($value)),
+      SelectFilter::make('Type')
+        ->options($type)
+        ->filter(fn(Builder $query, $value) => $query->where('type', $value)),
     ]);
-  }
-
-  public function rowView(): string
-  {
-    return 'backend.announcements.index-table-row';
   }
 }

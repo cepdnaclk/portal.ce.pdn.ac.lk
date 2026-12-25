@@ -212,7 +212,7 @@ class EditCourses extends Component
       $this->ilos[$type] = $newItems;
     }
 
-    $this->emit('refreshItems' . ucfirst($type), $newItems);
+    $this->dispatch('refreshItems' . ucfirst($type), $newItems);
   }
 
 
@@ -234,6 +234,9 @@ class EditCourses extends Component
   {
     try {
       $this->validateCurrentStep();
+      if ($this->getErrorBag()->has('marks_allocation.total')) {
+        return; // Do not save if the marks total is invalid
+      }
       $this->updateCourse();
       return redirect()->route('dashboard.courses.index')->with('Success', 'Course updated successfully.');
     } catch (\Exception $e) {

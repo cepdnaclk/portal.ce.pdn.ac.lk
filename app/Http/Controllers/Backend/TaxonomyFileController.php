@@ -66,6 +66,7 @@ class TaxonomyFileController extends Controller
         $originalExtension = $uploaded->getClientOriginalExtension();
         $fileNameWithExtension = $validated['file_name'] . '.' . $originalExtension;
         $relativePath = $uploaded->storeAs('taxonomy_files', $fileNameWithExtension, 'public');
+        throw_unless($relativePath, \RuntimeException::class, 'Failed to store taxonomy file.');
 
         // Update metadata
         $fileSize = $uploaded->getSize();
@@ -179,6 +180,7 @@ class TaxonomyFileController extends Controller
         $originalExtension = $uploaded->getClientOriginalExtension();
         $fileNameWithExtension = $validated['file_name'] . '.' . $originalExtension;
         $taxonomyFile->file_path = $uploaded->storeAs('taxonomy_files', $fileNameWithExtension, 'public');
+        throw_unless($taxonomyFile->file_path, \RuntimeException::class, 'Failed to store taxonomy file.');
 
         // Update metadata
         $fileSize = $uploaded->getSize();

@@ -1,10 +1,9 @@
 import AutoAnimate from '@marcreichel/alpine-auto-animate'
-import Alpine from 'alpinejs'
 
-Alpine.plugin(AutoAnimate)
-
-window.Alpine = Alpine
-Alpine.start()
+// Livewire ships and starts Alpine itself; a second copy breaks the page.
+document.addEventListener('alpine:init', () =>
+    window.Alpine.plugin(AutoAnimate)
+)
 
 window.$ = window.jQuery = require('jquery')
 window.Swal = require('sweetalert2')

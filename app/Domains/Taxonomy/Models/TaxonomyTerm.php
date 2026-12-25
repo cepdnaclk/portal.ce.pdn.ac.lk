@@ -9,6 +9,7 @@ use App\Http\Resources\TaxonomyListItemResource;
 use App\Http\Resources\TaxonomyTermResource;
 use Database\Factories\TaxonomyTermFactory;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
@@ -19,9 +20,6 @@ class TaxonomyTerm extends Model
 {
   use HasFactory,
     LogsActivity;
-
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
 
   protected $fillable = [
     'code',
@@ -326,5 +324,10 @@ class TaxonomyTerm extends Model
       }
     }
     return $response;
+  }
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
   }
 }

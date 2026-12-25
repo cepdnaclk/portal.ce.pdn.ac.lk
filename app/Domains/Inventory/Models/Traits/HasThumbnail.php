@@ -4,7 +4,8 @@ namespace App\Domains\Inventory\Models\Traits;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Encoders\AutoEncoder;
+use Intervention\Image\ImageManager;
 
 trait HasThumbnail
 {
@@ -24,14 +25,13 @@ trait HasThumbnail
   public static function storeThumb(UploadedFile $file): string
   {
     $path = 'inventory/' . (new static)->getTable() . '/' . $file->hashName();
-    $image = Image::make($file);
 
-    // Phone photos are stored sideways with an EXIF tag, which re-encoding drops
-    if (function_exists('exif_read_data')) {
-      $image->orientate();
-    }
+    // Reading also turns phone photos upright. Only the first frame of an animated
+    // GIF is read, because decoding every frame could use up the memory.
+    $image = ImageManager::gd(decodeAnimation: false)->read($file)->cover(360, 360);
 
-    Storage::disk('public')->put($path, (string) $image->fit(360, 360)->encode());
+    $stored = Storage::disk('public')->put($path, (string) $image->encode(new AutoEncoder(quality: 90)));
+    throw_unless($stored, \RuntimeException::class, 'Failed to store inventory image.');
 
     return $path;
   }
