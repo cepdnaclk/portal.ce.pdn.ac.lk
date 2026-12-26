@@ -4,6 +4,7 @@ namespace App\Domains\AcademicProgram\Course\Models;
 
 use App\Domains\Auth\Models\User;
 use Database\Factories\CourseFactory;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use App\Domains\AcademicProgram\AcademicProgram;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,9 +21,6 @@ class Course extends AcademicProgram
   use CourseScope,
     HasFactory,
     LogsActivity;
-
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
 
   protected $table = 'courses';
 
@@ -66,9 +64,7 @@ class Course extends AcademicProgram
     'updated_at' => 'datetime',
   ];
 
-
   const CACHE_DURATION = 3600; // Cache duration in seconds (1 hour)
-
 
   /*
     * Get the list of academic programs.
@@ -91,7 +87,6 @@ class Course extends AcademicProgram
       }
     );
   }
-
 
   /*
     * Get the list of academic programs.
@@ -194,5 +189,10 @@ class Course extends AcademicProgram
   protected static function newFactory()
   {
     return CourseFactory::new();
+  }
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
   }
 }

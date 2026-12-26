@@ -8,6 +8,7 @@ use Database\Factories\InventoryLocationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
@@ -19,12 +20,14 @@ class InventoryLocation extends Model
     HasTree,
     LogsActivity;
 
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
-
   protected $fillable = ['title', 'parent_id'];
 
   protected $casts = ['parent_id' => 'integer'];
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
+  }
 
   public function isInUse(): bool
   {

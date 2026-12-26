@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 class InventoryTypeTest extends TestCase
 {
-  public function kinds(): array
+  public static function kinds(): array
   {
     return [['components'], ['consumables'], ['equipment']];
   }

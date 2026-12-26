@@ -9,11 +9,14 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 
 class InventoryLocationTable extends PersistentStateDataTable
 {
-  public array $perPageAccepted = [25, 50, 100];
-  public bool $perPageAll = true;
+  public function configure(): void
+  {
+    parent::configure();
 
-  public string $defaultSortColumn = 'id';
-  public string $defaultSortDirection = 'asc';
+    $this->setPerPageAccepted([25, 50, 100, -1])
+      ->setDefaultPerPage(25)
+      ->setDefaultSort('id', 'asc');
+  }
 
   public function columns(): array
   {
@@ -21,18 +24,18 @@ class InventoryLocationTable extends PersistentStateDataTable
       Column::make('ID', 'id')
         ->sortable(),
       Column::make('Location', 'title')
-        ->searchable()->sortable(),
-      Column::make('Actions'),
+        ->searchable()->sortable()
+        ->format(fn($value, $row) => $row->fullTitle()),
+      Column::make('Actions')
+        ->label(fn($row) => view('backend.inventory.table-actions', [
+          'section' => 'locations',
+          'params' => [$row->id],
+        ])),
     ];
   }
 
-  public function query(): Builder
+  public function builder(): Builder
   {
     return InventoryLocation::query()->with('parent.parent');
-  }
-
-  public function rowView(): string
-  {
-    return 'backend.inventory.locations.index-table-row';
   }
 }

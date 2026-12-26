@@ -13,6 +13,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
@@ -90,6 +91,17 @@ class InventoryModelTest extends TestCase
 
     $item->update(['thumb' => 'inventory/consumable_items/item.jpg']);
     $this->assertSame(asset('storage/inventory/consumable_items/item.jpg'), $item->fresh()->thumbUrl());
+  }
+
+  public function test_changes_are_recorded_in_the_activity_log()
+  {
+    $item = ComponentItem::factory()->create(['title' => 'Before', 'quantity' => 5]);
+    $item->update(['title' => 'After']);
+    $log = Activity::forSubject($item)->latest('id')->first();
+
+    $this->assertSame('updated', $log->description);
+    // MySQL does not keep the order of JSON keys
+    $this->assertEquals(['attributes' => ['title' => 'After'], 'old' => ['title' => 'Before']], $log->changes()->toArray());
   }
 
   public function test_a_type_with_items_cannot_be_deleted_in_the_database()

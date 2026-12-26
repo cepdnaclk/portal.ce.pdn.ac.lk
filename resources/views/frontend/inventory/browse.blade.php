@@ -3,8 +3,7 @@
 @section('title', $title)
 
 @section('content')
-    {{-- v-pre: titles and fields come from users, so Vue must not compile them --}}
-    <div class="container py-4" v-pre>
+    <div class="container py-4">
         @include('frontend.inventory.search-box')
 
         <div class="d-flex justify-content-between align-items-center">

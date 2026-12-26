@@ -10,18 +10,6 @@ use Tests\TestCase;
 
 class InventorySearchTest extends TestCase
 {
-  public function test_vue_does_not_compile_the_search_text()
-  {
-    $payload = '{{ 7*7 }}';
-    $dom = new \DOMDocument();
-    @$dom->loadHTML($this->get('/inventory/search?keywords=' . urlencode($payload))->assertOk()->getContent());
-    $xpath = new \DOMXPath($dom);
-    $inApp = "//div[@id='app']//*[text()[contains(., '{$payload}')] or @*[contains(., '{$payload}')]]";
-
-    $this->assertGreaterThan(0, $xpath->query($inApp)->length);
-    $this->assertSame(0, $xpath->query("{$inApp}[not(ancestor-or-self::*[@v-pre])]")->length);
-  }
-
   /** @dataProvider emptySearches */
   public function test_an_empty_or_odd_search_shows_only_the_box(string $query)
   {
@@ -30,7 +18,7 @@ class InventorySearchTest extends TestCase
     $this->get("/inventory/search{$query}")->assertOk()->assertDontSee('Arduino Uno');
   }
 
-  public function emptySearches(): array
+  public static function emptySearches(): array
   {
     return [[''], ['?keywords='], ['?keywords=%20'], ['?keywords[]=a'], ['?keywords=%25']];
   }

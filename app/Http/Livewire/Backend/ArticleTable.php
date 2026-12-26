@@ -4,30 +4,26 @@ namespace App\Http\Livewire\Backend;
 
 use App\Support\Concerns\ResolvesAvailableTenants;
 use App\Domains\ContentManagement\Models\Article;
+use App\Http\Livewire\Components\FormatsContentColumns;
 use App\Http\Livewire\Components\PersistentStateDataTable;
 use Illuminate\Database\Eloquent\Builder;
 use Rappasoft\LaravelLivewireTables\Views\Column;
-use Rappasoft\LaravelLivewireTables\Views\Filter;
+use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 class ArticleTable extends PersistentStateDataTable
 {
+  use FormatsContentColumns;
   use ResolvesAvailableTenants;
 
   protected string $tenantSortColumn = 'slug';
 
-  public array $perPageAccepted = [25, 50, 100];
-  public bool $perPageAll = true;
-  public int $perPage = 25;
-
-  public string $defaultSortColumn = 'published_at';
-  public string $defaultSortDirection = 'desc';
-
-  public function mount(): void
+  public function configure(): void
   {
-    $tenantIds = $this->getAvailableTenantIds();
-    if (count($tenantIds) === 1 && empty($this->filters['tenant'])) {
-      $this->filters['tenant'] = $tenantIds[0];
-    }
+    parent::configure();
+
+    $this->setPerPageAccepted([25, 50, 100, -1])
+      ->setDefaultPerPage(25)
+      ->setDefaultSort('published_at', 'desc');
   }
 
   public function columns(): array
@@ -35,24 +31,29 @@ class ArticleTable extends PersistentStateDataTable
     return [
       Column::make('Title', 'title')
         ->searchable(),
-      Column::make('Categories'),
-      Column::make('Content'),
+      Column::make('Categories')
+        ->label(fn($row) => $row->categories_json ? implode(', ', $row->categories_json) : '-'),
+      Column::make('Content')
+        ->label(fn($row) => $this->excerpt($row->content)),
       Column::make('Enabled', 'enabled')
         ->sortable()
-        ->format(function (Article $article) {
-          return view('components.backend.enabled-toggle', ['row' => $article]);
-        }),
-      Column::make('Tenant', 'tenant.name'),
-      Column::make('Author', 'author.name')
-        ->sortable()
-        ->searchable(),
+        ->format(fn($value, $row) => view('components.backend.enabled-toggle', ['row' => $row])),
+      Column::make('Tenant')
+        ->label(fn($row) => $row->tenant?->name ?? '-'),
+      $this->authorColumn(),
       Column::make('Published at', 'published_at')
         ->sortable(),
-      Column::make('Actions'),
+      Column::make('Actions')
+        ->label(fn($row) => view('backend.includes.partials.content-actions', [
+          'preview' => route('dashboard.article.preview', $row),
+          'edit' => route('dashboard.article.edit', $row),
+          'gallery' => route('dashboard.article.gallery.index', $row),
+          'delete' => route('dashboard.article.delete', $row),
+        ])),
     ];
   }
 
-  public function query(): Builder
+  public function builder(): Builder
   {
     $tenantIds = $this->getAvailableTenantIds();
 
@@ -64,17 +65,6 @@ class ArticleTable extends PersistentStateDataTable
       ->with(['tenant', 'author'])
       ->when(! auth()->user()->hasAllAccess(), function ($query) use ($tenantIds) {
         $query->whereIn('tenant_id', $tenantIds);
-      })
-      ->when($this->getFilter('tenant'), function ($query, $tenantId) {
-        $query->where('tenant_id', $tenantId);
-      })
-      ->when($this->getFilter('enabled') !== null, function ($query) {
-        $enabled = $this->getFilter('enabled');
-        if ($enabled === 1) {
-          $query->where('enabled', true);
-        } elseif ($enabled === 0) {
-          $query->where('enabled', false);
-        }
       })
       ->orderBy('published_at', 'desc');
   }
@@ -97,22 +87,19 @@ class ArticleTable extends PersistentStateDataTable
     $filters = [];
 
     if ($tenants->count() > 1) {
-      $filters['tenant'] = Filter::make('Tenant')
-        ->select(['' => 'Any'] + $tenants->pluck('name', 'id')->toArray());
+      $filters[] = SelectFilter::make('Tenant')
+        ->options(['' => 'Any'] + $tenants->pluck('name', 'id')->toArray())
+        ->filter(fn(Builder $query, $value) => $query->where('tenant_id', $value));
     }
 
     return array_merge($filters, [
-      'enabled' => Filter::make('Enabled')
-        ->select([
+      SelectFilter::make('Enabled')
+        ->options([
           '' => 'Any',
           1 => 'Enabled',
           0 => 'Not Enabled',
-        ]),
+        ])
+        ->filter(fn(Builder $query, $value) => $query->where('enabled', (int) $value === 1)),
     ]);
-  }
-
-  public function rowView(): string
-  {
-    return 'backend.article.index-table-row';
   }
 }

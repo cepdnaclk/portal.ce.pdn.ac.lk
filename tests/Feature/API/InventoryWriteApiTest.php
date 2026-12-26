@@ -17,7 +17,7 @@ use Tests\TestCase;
  */
 class InventoryWriteApiTest extends TestCase
 {
-  public function kinds(): array
+  public static function kinds(): array
   {
     return [['components'], ['consumables'], ['equipment']];
   }

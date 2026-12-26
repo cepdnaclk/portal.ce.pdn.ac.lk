@@ -6,15 +6,17 @@ use App\Domains\AcademicProgram\Course\Models\Course;
 use App\Http\Livewire\Components\PersistentStateDataTable;
 use Illuminate\Database\Eloquent\Builder;
 use Rappasoft\LaravelLivewireTables\Views\Column;
-use Rappasoft\LaravelLivewireTables\Views\Filter;
+use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 class CourseTable extends PersistentStateDataTable
 {
-  public array $perPageAccepted = [25, 50, 100];
-  public bool $perPageAll = true;
+  public function configure(): void
+  {
+    parent::configure();
 
-  public string $defaultSortColumn = 'created_at';
-  public string $defaultSortDirection = 'desc';
+    $this->setPerPageAccepted([25, 50, 100, -1])
+      ->setDefaultSort('created_at', 'desc');
+  }
 
   public function columns(): array
   {
@@ -23,29 +25,34 @@ class CourseTable extends PersistentStateDataTable
         ->searchable()->sortable(),
       Column::make("Name", "name")
         ->searchable()->sortable(),
-      Column::make("Semester", "semester"),
+      Column::make('Semester')
+        ->label(fn($row) => $row->semester->title),
       Column::make("Academic Program", "academic_program")
-        ->sortable(),
+        ->sortable()
+        ->format(fn($value, $row) => $row->academicProgram()),
       Column::make("Type", "type")
         ->sortable(),
       Column::make("Curriculum", "version")
-        ->sortable(),
+        ->sortable()
+        ->format(fn($value, $row) => $row->version()),
       Column::make("Credits", "credits")
         ->searchable(),
       Column::make("Updated by", "created_by")
-        ->sortable(),
+        ->sortable()
+        ->format(fn($value, $row) => $row->updatedUser->name),
       Column::make("Updated At", "updated_at")
         ->sortable(),
-      Column::make("Actions")
+      Column::make('Actions')
+        ->label(fn($row) => view('backend.includes.partials.table-actions', [
+          'edit' => route('dashboard.courses.edit', $row),
+          'delete' => route('dashboard.courses.delete', $row),
+        ]))
     ];
   }
 
-  public function query(): Builder
+  public function builder(): Builder
   {
-    return Course::query()
-      ->when($this->getFilter('academic_program'), fn($query, $type) => $query->where('academic_program', $type))
-      ->when($this->getFilter('type'), fn($query, $type) => $query->where('type', $type))
-      ->when($this->getFilter('version'), fn($query, $version) => $query->where('version', $version));
+    return Course::query();
   }
 
   public function filters(): array
@@ -66,17 +73,15 @@ class CourseTable extends PersistentStateDataTable
     }
 
     return [
-      'academic_program' => Filter::make('Academic Program')
-        ->select($academicProgramOptions),
-      'type' => Filter::make('Type')
-        ->select($typeOptions),
-      'version' => Filter::make('Curriculum')
-        ->select($versionOptions),
+      SelectFilter::make('Academic Program')
+        ->options($academicProgramOptions)
+        ->filter(fn(Builder $query, $value) => $query->when($value, fn($query) => $query->where('academic_program', $value))),
+      SelectFilter::make('Type')
+        ->options($typeOptions)
+        ->filter(fn(Builder $query, $value) => $query->when($value, fn($query) => $query->where('type', $value))),
+      SelectFilter::make('Curriculum', 'version')
+        ->options($versionOptions)
+        ->filter(fn(Builder $query, $value) => $query->when($value, fn($query) => $query->where('version', $value))),
     ];
-  }
-
-  public function rowView(): string
-  {
-    return 'backend.academics.courses.index-table-row';
   }
 }

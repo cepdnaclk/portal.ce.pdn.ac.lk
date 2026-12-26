@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
@@ -19,9 +20,6 @@ class GalleryImage extends Model
   use SoftDeletes;
   use HasFactory;
   use LogsActivity;
-
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
 
   /**
    * @var string[]
@@ -172,5 +170,10 @@ class GalleryImage extends Model
         $image->deleteFiles();
       }
     });
+  }
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
   }
 }

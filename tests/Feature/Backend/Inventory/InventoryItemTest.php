@@ -17,7 +17,7 @@ use Tests\TestCase;
 
 class InventoryItemTest extends TestCase
 {
-  public function kinds(): array
+  public static function kinds(): array
   {
     return [['components'], ['consumables'], ['equipment']];
   }
@@ -169,7 +169,7 @@ class InventoryItemTest extends TestCase
     ComponentItem::factory()->create(['title' => 'Other Item']);
 
     Livewire::test(InventoryItemTable::class, ['kind' => 'components'])
-      ->set('filters.category', $wanted->type_id)
+      ->set('filterComponents.category', $wanted->type_id)
       ->assertSee('Wanted Item')
       ->assertDontSee('Other Item');
   }

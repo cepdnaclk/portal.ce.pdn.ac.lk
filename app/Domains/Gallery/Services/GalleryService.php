@@ -8,7 +8,8 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Intervention\Image\Facades\Image;
+use Intervention\Image\Encoders\AutoEncoder;
+use Intervention\Image\ImageManager;
 
 class GalleryService
 {
@@ -86,7 +87,9 @@ class GalleryService
     $path = "{$basePath}/{$filename}";
 
     // Store original file
-    Storage::disk($disk)->put($path, file_get_contents($file->getRealPath()));
+    // Filesystem returns false on a failed write instead of raising an error
+    $stored = Storage::disk($disk)->put($path, file_get_contents($file->getRealPath()));
+    throw_unless($stored, \RuntimeException::class, 'Failed to store gallery image.');
 
     // Get next order value
     $nextOrder = $imageable->gallery()->max('order') + 1;
@@ -113,6 +116,7 @@ class GalleryService
     // If this is the first image, make it the cover
     if ($imageable->gallery()->count() === 1) {
       $this->setCoverImage($imageable, $galleryImage->id);
+      $galleryImage->refresh();
     }
 
     return $galleryImage;
@@ -149,7 +153,7 @@ class GalleryService
     }
 
     $originalContent = $disk->get($originalPath);
-    $image = Image::make($originalContent);
+    $image = ImageManager::gd()->read($originalContent);
 
     foreach (config('gallery.sizes', []) as $sizeName => $config) {
       $width = $config['width'];
@@ -159,16 +163,14 @@ class GalleryService
       $resizedImage = clone $image;
 
       if ($aspectRatio) {
-        $resizedImage->resize($width, $height, function ($constraint) {
-          $constraint->aspectRatio();
-          $constraint->upsize();
-        });
+        $resizedImage->scaleDown($width, $height);
       } else {
-        $resizedImage->fit($width, $height);
+        $resizedImage->cover($width, $height);
       }
 
       $sizePath = $galleryImage->getSizePath($sizeName);
-      $disk->put($sizePath, (string) $resizedImage->encode());
+      $stored = $disk->put($sizePath, (string) $resizedImage->encode(new AutoEncoder(quality: 90)));
+      throw_unless($stored, \RuntimeException::class, 'Failed to store resized gallery image.');
     }
   }
 

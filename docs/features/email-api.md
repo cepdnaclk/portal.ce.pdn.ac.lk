@@ -93,7 +93,7 @@ Email delivery uses Laravel's mail configuration. Set the mailer credentials in 
 - `MAIL_PORT`
 - `MAIL_USERNAME`
 - `MAIL_PASSWORD`
-- `MAIL_ENCRYPTION`
+- `MAIL_ENCRYPTION` (`tls`, the default, refuses to send if the server does not offer STARTTLS; `ssl` for implicit TLS; `null` for a server without TLS)
 - `MAIL_FROM_ADDRESS`
 - `MAIL_FROM_NAME`
 

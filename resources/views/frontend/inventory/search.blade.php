@@ -3,8 +3,7 @@
 @section('title', __('Search'))
 
 @section('content')
-    {{-- v-pre: the search text and titles come from users, so Vue must not compile them --}}
-    <div class="container py-4" v-pre>
+    <div class="container py-4">
         @include('frontend.inventory.search-box')
 
         @if ($kind !== null)

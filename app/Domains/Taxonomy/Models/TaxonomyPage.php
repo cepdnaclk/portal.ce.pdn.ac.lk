@@ -6,6 +6,7 @@ use App\Domains\Auth\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 use Database\Factories\TaxonomyPageFactory;
 use App\Domains\Tenant\Models\Tenant;
@@ -16,9 +17,6 @@ use App\Domains\Tenant\Models\Tenant;
 class TaxonomyPage extends Model
 {
   use HasFactory, LogsActivity;
-
-  protected static $logFillable = true;
-  protected static $logOnlyDirty = true;
 
   protected $fillable = [
     'taxonomy_id',
@@ -32,7 +30,6 @@ class TaxonomyPage extends Model
     'created_at' => 'datetime',
     'updated_at' => 'datetime',
   ];
-
 
   public function taxonomy()
   {
@@ -57,5 +54,10 @@ class TaxonomyPage extends Model
   protected static function newFactory()
   {
     return TaxonomyPageFactory::new();
+  }
+
+  public function getActivitylogOptions(): LogOptions
+  {
+    return LogOptions::defaults()->logFillable()->logOnlyDirty();
   }
 }
