@@ -15,6 +15,7 @@ use App\Domains\Email\Models\EmailDeliveryLog;
 use App\Domains\Email\Models\PortalApp;
 use App\Domains\Inventory\Models\ComponentItem;
 use App\Domains\Inventory\Models\ComponentType;
+use App\Domains\Inventory\Models\InventoryLocation;
 use App\Domains\Taxonomy\Models\Taxonomy;
 use App\Domains\Taxonomy\Models\TaxonomyFile;
 use App\Domains\Taxonomy\Models\TaxonomyList;
@@ -26,7 +27,7 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Behaviour of all 21 data tables. Each case creates two rows, ALPHA and BRAVO.
+ * Behaviour of all 22 data tables. Each case creates two rows, ALPHA and BRAVO.
  *
  * The table library API is touched only by search(), filter() and sort(), so
  * those are the only methods to change when the library is upgraded.
@@ -207,6 +208,40 @@ class DataTablesTest extends TestCase
   }
 
   /** @test */
+  public function the_first_header_click_replaces_the_default_sort()
+  {
+    $this->loginAsAdmin();
+    // The default id order is the reverse of the title order.
+    InventoryLocation::factory()->create(['title' => self::B]);
+    InventoryLocation::factory()->create(['title' => self::A]);
+
+    Livewire::test(Tables\InventoryLocationTable::class)
+      ->set('search', 'QQ')
+      ->assertSeeInOrder([self::B, self::A])
+      ->call('sortBy', 'title')
+      ->assertSet('sorts', ['title' => 'asc'])
+      ->assertSeeInOrder([self::A, self::B])
+      // Later clicks add to the user's own sort.
+      ->call('sortBy', 'id')
+      ->assertSet('sorts', ['title' => 'asc', 'id' => 'asc']);
+
+    // The default column itself still flips direction.
+    Livewire::test(Tables\InventoryLocationTable::class)
+      ->call('sortBy', 'id')
+      ->assertSet('sorts', ['id' => 'desc']);
+
+    // A table outside the base class.
+    Livewire::test(Tables\TaxonomyTable::class)
+      ->call('sortBy', 'name')
+      ->assertSet('sorts', ['name' => 'asc']);
+
+    // A table without a default sort.
+    Livewire::test(Tables\RolesTable::class)
+      ->call('sortBy', 'name')
+      ->assertSet('sorts', ['name' => 'asc']);
+  }
+
+  /** @test */
   public function search_ignores_surrounding_spaces()
   {
     $this->loginAsAdmin();
@@ -226,6 +261,7 @@ class DataTablesTest extends TestCase
       'emailDeliveryLogs',
       'events',
       'inventoryItems',
+      'inventoryLocations',
       'inventoryTypes',
       'news',
       'apiKeys',
@@ -336,6 +372,16 @@ class DataTablesTest extends TestCase
 
     return $this->spec(Tables\InventoryItemTable::class, ['category', $first->type_id], 'title', ['kind' => 'components']) + [
       'link' => route('dashboard.inventory.items.edit', ['components', $first->id]),
+    ];
+  }
+
+  private function inventoryLocations(): array
+  {
+    $first = InventoryLocation::factory()->create(['title' => self::A]);
+    InventoryLocation::factory()->create(['title' => self::B]);
+
+    return $this->spec(Tables\InventoryLocationTable::class, null, 'title') + [
+      'link' => route('dashboard.inventory.locations.edit', $first),
     ];
   }
 

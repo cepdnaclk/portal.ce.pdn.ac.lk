@@ -34,6 +34,7 @@ class InventoryItemResource extends JsonResource
         'code' => $this->type->inventoryCode(),
         'title' => $this->type->title,
       ],
+      'locations' => InventoryLocationResource::summaries($this->locations),
     ] + $fields + [
       'thumb_url' => $this->thumbUrl(),
       'created_at' => $this->created_at,

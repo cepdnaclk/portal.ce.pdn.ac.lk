@@ -38,7 +38,7 @@ abstract class InventoryItem extends Model
   ];
 
   const RULES = [
-    'text' => 'nullable|string|max:255',
+    'text' => 'nullable|string|max:191',
     'textarea' => 'nullable|string|max:16000',
     'url' => 'nullable|url|max:2048',
     'checkbox' => 'sometimes|boolean',
@@ -51,6 +51,14 @@ abstract class InventoryItem extends Model
     'price' => 'decimal:2',
     'isElectrical' => 'boolean',
   ];
+
+  protected static function booted()
+  {
+    // item_id has no foreign key, so the database cannot remove the links
+    static::deleted(function ($item) {
+      $item->locations()->detach();
+    });
+  }
 
   public function getActivitylogOptions(): LogOptions
   {
@@ -85,6 +93,11 @@ abstract class InventoryItem extends Model
     return $this->belongsTo(static::TYPE, 'type_id');
   }
 
+  public function locations()
+  {
+    return $this->morphToMany(InventoryLocation::class, 'item', 'inventory_item_locations', 'item_id', 'location_id');
+  }
+
   public function inventoryCode(): string
   {
     return $this->type->inventoryCode() . '/' . $this->id;
@@ -95,16 +108,26 @@ abstract class InventoryItem extends Model
     return $this->thumb ? asset('storage/' . $this->thumb) : $this->type->thumbUrl();
   }
 
+  /**
+   * Every word must be in at least one text column, in any order.
+   */
   public function scopeSearch($query, string $term)
   {
     $columns = array_keys(array_filter(static::fields(), function ($field) {
       return in_array($field['input'], ['text', 'textarea']);
     }));
 
-    return $query->where(function ($query) use ($columns, $term) {
-      foreach (array_merge(['title'], $columns) as $column) {
-        $query->orWhere($column, 'like', "%{$term}%");
-      }
-    });
+    foreach (preg_split('/\s+/', $term, -1, PREG_SPLIT_NO_EMPTY) as $word) {
+      // % and _ match themselves. SQLite and MySQL differ on the default escape, so name one.
+      $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $word) . '%';
+
+      $query->where(function ($query) use ($columns, $like) {
+        foreach (array_merge(['title'], $columns) as $column) {
+          $query->orWhereRaw($query->getQuery()->getGrammar()->wrap($column) . " like ? escape '!'", [$like]);
+        }
+      });
+    }
+
+    return $query;
   }
 }

@@ -23,7 +23,7 @@
                 <div class="form-group row">
                     {!! Form::label('title', __('Title') . '*', ['class' => 'col-md-2 col-form-label']) !!}
                     <div class="col-md-10">
-                        {!! Form::text('title', null, ['class' => 'form-control', 'required' => true, 'maxlength' => 255]) !!}
+                        {!! Form::text('title', null, ['class' => 'form-control', 'required' => true, 'maxlength' => 191]) !!}
                         @error('title')
                             <strong>{{ $message }}</strong>
                         @enderror
@@ -64,11 +64,16 @@
                                 @break
 
                                 @case('url')
-                                    {!! Form::url($name, null, ['class' => 'form-control']) !!}
+                                    {{-- The browser blocks an imported non-URL value in a url input --}}
+                                    @if (validator([$name => $item->$name], [$name => 'nullable|url'])->passes())
+                                        {!! Form::url($name, null, ['class' => 'form-control']) !!}
+                                    @else
+                                        {!! Form::text($name, null, ['class' => 'form-control']) !!}
+                                    @endif
                                 @break
 
                                 @default
-                                    {!! Form::text($name, null, ['class' => 'form-control', 'maxlength' => 255]) !!}
+                                    {!! Form::text($name, null, ['class' => 'form-control', 'maxlength' => 191]) !!}
                             @endswitch
                             @error($name)
                                 <strong>{{ $message }}</strong>
@@ -76,6 +81,34 @@
                         </div>
                     </div>
                 @endforeach
+
+                <fieldset class="form-group row">
+                    <legend class="col-md-2 col-form-label">@lang('Locations')</legend>
+                    <div class="col-md-10">
+                        {{-- Sends an empty value when nothing is ticked. Plain input: Form::hidden would repeat the old value --}}
+                        <input type="hidden" name="locations" value="">
+
+                        @php($ticked = (array) old('locations', $item->locations->modelKeys()))
+                        <div class="overflow-auto" style="max-height: 15rem;">
+                            @forelse ($locations as $id => $path)
+                                <div class="form-check">
+                                    <input type="checkbox" class="form-check-input" name="locations[]"
+                                        value="{{ $id }}" id="location-{{ $id }}" {{ in_array($id, $ticked) ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="location-{{ $id }}">{{ $path }}</label>
+                                </div>
+                            @empty
+                                <a href="{{ route('dashboard.inventory.locations.create') }}">@lang('No locations yet')</a>
+                            @endforelse
+                        </div>
+
+                        @error('locations')
+                            <strong>{{ $message }}</strong>
+                        @enderror
+                        @error('locations.*')
+                            <strong>{{ $message }}</strong>
+                        @enderror
+                    </div>
+                </fieldset>
 
                 <div class="form-group row">
                     {!! Form::label('thumb', __('Image'), ['class' => 'col-md-2 col-form-label']) !!}

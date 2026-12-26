@@ -2,6 +2,7 @@
 
 use App\Domains\Inventory\InventoryKind;
 use App\Http\Controllers\Backend\InventoryItemController;
+use App\Http\Controllers\Backend\InventoryLocationController;
 use App\Http\Controllers\Backend\InventoryTypeController;
 use Illuminate\Support\Facades\Route;
 use Tabuna\Breadcrumbs\Trail;
@@ -19,6 +20,64 @@ Route::group([
       $trail->push(__('Home'), route('dashboard.home'))
         ->push(__('Inventory'), route('dashboard.inventory.index'));
     });
+
+  // Locations are shared by every kind, so they have no {kind}
+  $trailFor = function (Trail $trail, ?string $page = null) {
+    $trail->push(__('Home'), route('dashboard.home'))
+      ->push(__('Inventory'), route('dashboard.inventory.index'))
+      ->push(__('Locations'), route('dashboard.inventory.locations.index'));
+
+    if ($page) {
+      $trail->push(__($page));
+    }
+  };
+
+  Route::group(['prefix' => 'inventory/locations'], function () use ($trailFor) {
+    $controller = InventoryLocationController::class;
+
+    Route::get('/', [$controller, 'index'])
+      ->name('inventory.locations.index')
+      ->breadcrumbs(function (Trail $trail) use ($trailFor) {
+        $trailFor($trail);
+      });
+
+    Route::get('/{id}', [$controller, 'show'])
+      ->name('inventory.locations.show')
+      ->breadcrumbs(function (Trail $trail, $id) use ($trailFor) {
+        $trailFor($trail, 'View');
+      });
+
+    // Only Editors have access to these functionalities
+    Route::group(['middleware' => ['permission:user.access.inventory.editor']], function () use ($controller, $trailFor) {
+
+      Route::get('/create', [$controller, 'create'])
+        ->name('inventory.locations.create')
+        ->breadcrumbs(function (Trail $trail) use ($trailFor) {
+          $trailFor($trail, 'Create');
+        });
+
+      Route::post('/', [$controller, 'store'])
+        ->name('inventory.locations.store');
+
+      Route::get('/edit/{id}', [$controller, 'edit'])
+        ->name('inventory.locations.edit')
+        ->breadcrumbs(function (Trail $trail, $id) use ($trailFor) {
+          $trailFor($trail, 'Edit');
+        });
+
+      Route::put('/{id}', [$controller, 'update'])
+        ->name('inventory.locations.update');
+
+      Route::get('/delete/{id}', [$controller, 'delete'])
+        ->name('inventory.locations.delete')
+        ->breadcrumbs(function (Trail $trail, $id) use ($trailFor) {
+          $trailFor($trail, 'Delete');
+        });
+
+      Route::delete('/{id}', [$controller, 'destroy'])
+        ->name('inventory.locations.destroy');
+    });
+  });
 
   $sections = [
     'types' => ['Types', InventoryTypeController::class],

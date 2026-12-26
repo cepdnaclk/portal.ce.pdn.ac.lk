@@ -36,6 +36,15 @@
                         </a>
                     </dd>
 
+                    <dt class="col-md-2">@lang('Locations')</dt>
+                    <dd class="col-md-10">
+                        @forelse (collect(\App\Domains\Inventory\Models\InventoryLocation::fullTitleList())->only($item->locations->modelKeys())->sort() as $id => $path)
+                            <div><a href="{{ route('dashboard.inventory.locations.show', $id) }}">{{ $path }}</a></div>
+                        @empty
+                            @lang('N/A')
+                        @endforelse
+                    </dd>
+
                     @foreach ($item::fields() as $name => $field)
                         @php($value = $item->$name)
                         <dt class="col-md-2">{{ __($field['label']) }}</dt>

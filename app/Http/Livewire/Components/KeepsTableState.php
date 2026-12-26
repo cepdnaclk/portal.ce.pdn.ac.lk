@@ -3,7 +3,7 @@
 namespace App\Http\Livewire\Components;
 
 /**
- * Page size and search handling shared by every data table.
+ * Page size, search and sort handling shared by every data table.
  */
 trait KeepsTableState
 {
@@ -64,6 +64,21 @@ trait KeepsTableState
 
     session([$this->getPerPageKey() => $this->perPage]);
     $this->resetPage($this->getComputedPageName());
+  }
+
+  /**
+   * The library keeps the default sort as if the user had picked it, so another
+   * column would only break ties. Drop it on the first click on another column.
+   */
+  public function sortBy(string $columnSelectName): ?string
+  {
+    $default = [(string) $this->getDefaultSortColumn() => $this->getDefaultSortDirection()];
+
+    if ($this->getSorts() === $default && ! $this->hasSort($columnSelectName)) {
+      $this->clearSorts();
+    }
+
+    return parent::sortBy($columnSelectName);
   }
 
   private function getPerPageKey(): string

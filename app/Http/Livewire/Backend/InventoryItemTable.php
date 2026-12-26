@@ -55,8 +55,7 @@ class InventoryItemTable extends PersistentStateDataTable
       Column::make('Actions')
         ->label(fn($row) => view('backend.inventory.table-actions', [
           'section' => 'items',
-          'kind' => $this->kind,
-          'id' => $row->id,
+          'params' => [$this->kind, $row->id],
         ])),
     ]));
   }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Backend;
 
 use App\Domains\Inventory\InventoryKind;
 use App\Domains\Inventory\Models\InventoryItem;
+use App\Domains\Inventory\Models\InventoryLocation;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Inventory\ItemRequest;
 
@@ -23,7 +24,8 @@ class InventoryItemController extends Controller
 
   public function store(ItemRequest $request, string $kind)
   {
-    InventoryKind::get($kind)['item']::create($request->payload());
+    $item = InventoryKind::get($kind)['item']::create($request->payload());
+    $request->syncLocations($item);
 
     return $this->toIndex($kind)->with('Success', __('Item created successfully.'));
   }
@@ -40,7 +42,9 @@ class InventoryItemController extends Controller
 
   public function update(ItemRequest $request, string $kind, $id)
   {
-    $this->find($kind, $id)->update($request->payload());
+    $item = $this->find($kind, $id);
+    $item->update($request->payload());
+    $request->syncLocations($item);
 
     return $this->toIndex($kind)->with('Success', __('Item updated successfully.'));
   }
@@ -67,6 +71,7 @@ class InventoryItemController extends Controller
     return $this->page('form', $kind, [
       'item' => $item,
       'types' => InventoryKind::get($kind)['type']::fullTitleList(),
+      'locations' => collect(InventoryLocation::fullTitleList())->sort(),
     ]);
   }
 

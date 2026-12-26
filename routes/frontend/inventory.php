@@ -21,6 +21,13 @@ Route::group([
     }
   };
 
+  Route::get('search', [InventoryController::class, 'search'])
+    ->name('inventory.search')
+    ->breadcrumbs(function (Trail $trail) {
+      $trail->parent(auth()->check() ? 'intranet.user.index' : 'frontend.index')
+        ->push(__('Search'), route('frontend.inventory.search'));
+    });
+
   Route::get('{kind}', [InventoryController::class, 'kind'])
     ->name('inventory.kind')
     ->breadcrumbs(function (Trail $trail, $kind) use ($trailFor) {

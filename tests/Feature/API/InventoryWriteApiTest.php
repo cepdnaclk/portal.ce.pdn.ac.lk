@@ -132,6 +132,23 @@ class InventoryWriteApiTest extends TestCase
       ->assertStatus(422)->assertJsonValidationErrors(['type_id', 'quantity']);
   }
 
+  // The string columns are VARCHAR(191). SQLite does not enforce it, so validation must.
+  public function test_text_longer_than_the_column_is_rejected()
+  {
+    $long = str_repeat('a', 192);
+    $type = ComponentType::factory()->create();
+
+    $this->withKey()->postJson('/api/inventory/v1/components/items',
+      ['title' => $long, 'type_id' => $type->id, 'brand' => $long, 'productCode' => $long])
+      ->assertStatus(422)->assertJsonValidationErrors(['title', 'brand', 'productCode']);
+
+    $this->withKey()->postJson('/api/inventory/v1/components/types', ['title' => $long, 'subtitle' => $long])
+      ->assertStatus(422)->assertJsonValidationErrors(['title', 'subtitle']);
+
+    $rules = (new \App\Http\Requests\Inventory\LocationRequest())->rules();
+    $this->assertContains('max:191', $rules['title']);
+  }
+
   public function test_an_image_over_2048_pixels_is_rejected()
   {
     Storage::fake('public');
@@ -162,5 +179,39 @@ class InventoryWriteApiTest extends TestCase
     $this->assertNotSame($old, $item->fresh()->thumb);
     Storage::disk('public')->assertExists($item->fresh()->thumb);
     Storage::disk('public')->assertMissing($old);
+  }
+
+  public function test_a_zero_filter_is_applied()
+  {
+    ComponentItem::factory()->create(['title' => 'Resistor']);
+
+    foreach (['items?type=0', 'items?search=0', 'types?search=0'] as $query) {
+      ComponentType::query()->update(['title' => 'Parts', 'subtitle' => null, 'description' => null]);
+      ComponentItem::query()->update(['brand' => null, 'productCode' => null, 'description' => null, 'specifications' => null]);
+
+      $this->getJson("/api/inventory/v1/components/{$query}")->assertOk()->assertJsonCount(0, 'data');
+    }
+  }
+
+  public function test_type_search_matches_wildcards_literally()
+  {
+    ComponentType::factory()->create(['title' => 'axb', 'subtitle' => null, 'description' => null]);
+    ComponentType::factory()->create(['title' => 'a_b 5%', 'subtitle' => null, 'description' => null]);
+
+    foreach (['%', 'a_b'] as $term) {
+      $this->getJson('/api/inventory/v1/components/types?search=' . urlencode($term))
+        ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.title', 'a_b 5%');
+    }
+  }
+
+  public function test_an_unchanged_imported_datasheet_does_not_block_an_update()
+  {
+    $item = ComponentItem::factory()->create(['datasheet' => 'www.ti.com/x.pdf']);
+    $url = "/api/inventory/v1/components/items/{$item->id}";
+    $data = ['title' => 'New', 'type_id' => $item->type_id, 'datasheet' => 'www.ti.com/x.pdf'];
+
+    $this->withKey()->putJson($url, $data)->assertOk();
+    $this->withKey()->putJson($url, ['datasheet' => 'www.other.com'] + $data)
+      ->assertStatus(422)->assertJsonValidationErrors('datasheet');
   }
 }

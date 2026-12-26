@@ -126,6 +126,22 @@ class InventoryModelTest extends TestCase
     $this->assertEqualsCanonicalizing([$byTitle->id, $byField->id], $ids);
   }
 
+  public function test_search_matches_all_words_in_any_order_and_escapes_wildcards()
+  {
+    foreach (['10k Resistor', '50% off', '50 off', 'a_b', 'AXB', 'wow!'] as $title) {
+      ComponentItem::factory()->create(['title' => $title, 'brand' => null, 'productCode' => null, 'description' => null, 'specifications' => null]);
+    }
+    $find = function (string $term) {
+      return ComponentItem::search($term)->orderBy('id')->pluck('title')->all();
+    };
+
+    $this->assertSame(['10k Resistor'], $find('resistor 10k'));
+    $this->assertSame([], $find('resistor 22k'));
+    $this->assertSame(['50% off'], $find('50%'));
+    $this->assertSame(['a_b'], $find('a_b'));
+    $this->assertSame(['wow!'], $find('wow!'));
+  }
+
   public function test_fields_differ_by_kind_and_are_fillable()
   {
     $expected = [

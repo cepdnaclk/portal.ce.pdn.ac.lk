@@ -8,6 +8,7 @@ use App\Domains\Inventory\Models\ComponentItem;
 use App\Domains\Inventory\Models\ComponentType;
 use App\Domains\Inventory\Models\ConsumableType;
 use App\Domains\Inventory\Models\EquipmentItem;
+use App\Domains\Inventory\Models\InventoryLocation;
 use App\Http\Livewire\Backend\InventoryItemTable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -188,5 +189,87 @@ class InventoryItemTest extends TestCase
     $this->put("{$base}/{$item->id}", ['title' => 'Changed', 'type_id' => $item->type_id])->assertRedirect();
     $this->delete("{$base}/{$item->id}")->assertRedirect();
     $this->assertSame('Untouched', $item->fresh()->title);
+  }
+
+  /** @dataProvider kinds */
+  public function test_locations_are_saved_and_cleared_with_the_item(string $kind)
+  {
+    $this->loginAsInventoryManager();
+    $item = InventoryKind::get($kind)['item']::factory()->create();
+    [$a, $b] = InventoryLocation::factory()->count(2)->create();
+    $url = "/dashboard/inventory/{$kind}/items/{$item->id}";
+    $data = ['title' => $item->title, 'type_id' => $item->type_id];
+
+    $this->put($url, $data + ['locations' => [$a->id, $b->id]])->assertSessionHasNoErrors();
+    $this->assertCount(2, $item->fresh()->locations);
+
+    $this->put($url, $data)->assertSessionHasNoErrors();
+    $this->assertCount(2, $item->fresh()->locations);
+
+    $this->put($url, $data + ['locations' => ''])->assertSessionHasNoErrors();
+    $this->assertCount(0, $item->fresh()->locations);
+  }
+
+  public function test_an_item_can_be_created_with_locations()
+  {
+    $this->loginAsInventoryManager();
+    $type = ComponentType::factory()->create();
+    $location = InventoryLocation::factory()->create();
+
+    $this->post('/dashboard/inventory/components/items', [
+      'title' => 'Placed Item', 'type_id' => $type->id, 'locations' => [$location->id],
+    ])->assertSessionHasNoErrors();
+
+    $this->assertSame([$location->id], ComponentItem::firstWhere('title', 'Placed Item')->locations->modelKeys());
+  }
+
+  public function test_an_unknown_location_is_rejected()
+  {
+    $this->loginAsInventoryManager();
+    $item = ComponentItem::factory()->create(['title' => 'Untouched']);
+    $location = InventoryLocation::factory()->create();
+
+    $this->put("/dashboard/inventory/components/items/{$item->id}", [
+      'title' => 'Changed', 'type_id' => $item->type_id, 'locations' => [$location->id, 999],
+    ])->assertSessionHasErrors('locations.1');
+
+    $this->assertSame('Untouched', $item->fresh()->title);
+    $this->assertCount(0, $item->fresh()->locations);
+  }
+
+  public function test_the_form_ticks_the_current_locations()
+  {
+    $this->loginAsInventoryManager();
+    $item = ComponentItem::factory()->create();
+    $edit = "/dashboard/inventory/components/items/edit/{$item->id}";
+
+    $this->get($edit)->assertSee('No locations yet')->assertSee(route('dashboard.inventory.locations.create'));
+
+    $lab = InventoryLocation::factory()->create(['title' => 'Lab']);
+    $rack = InventoryLocation::factory()->create(['title' => 'Rack', 'parent_id' => $lab->id]);
+    $item->locations()->attach($rack);
+    $ticked = "value=\"{$rack->id}\" id=\"location-{$rack->id}\" checked";
+
+    $this->get($edit)->assertSee('Lab &gt; Rack', false)->assertSee($ticked, false)
+      ->assertDontSee("id=\"location-{$lab->id}\" checked", false);
+
+    // Unticking everything survives a failed submit
+    $this->from($edit)->followingRedirects()
+      ->put("/dashboard/inventory/components/items/{$item->id}", ['title' => '', 'locations' => ''])
+      ->assertDontSee($ticked, false);
+
+    $this->get("/dashboard/inventory/components/items/{$item->id}")
+      ->assertSee('href="' . route('dashboard.inventory.locations.show', $rack->id) . '"', false)
+      ->assertSee('Lab &gt; Rack', false);
+  }
+
+  public function test_an_imported_non_url_datasheet_is_a_text_input()
+  {
+    $this->loginAsAdmin();
+    $item = \App\Domains\Inventory\Models\ComponentItem::factory()->create(['datasheet' => 'www.ti.com/x.pdf']);
+
+    $html = $this->get("/dashboard/inventory/components/items/edit/{$item->id}")->assertOk()->getContent();
+
+    $this->assertMatchesRegularExpression('/<input[^>]*name="datasheet"[^>]*type="text"/', $html);
   }
 }

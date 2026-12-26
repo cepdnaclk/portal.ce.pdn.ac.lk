@@ -201,6 +201,10 @@
                                 )"></x-utils.link>
                         </li>
                     @endforeach
+                    <li class="c-sidebar-nav-item">
+                        <x-utils.link :href="route('dashboard.inventory.locations.index')" class="c-sidebar-nav-link" :text="__('Locations')"
+                            :active="activeClass(Route::is('dashboard.inventory.locations.*'), 'c-active')"></x-utils.link>
+                    </li>
                 </ul>
             </li>
         @endcanany
