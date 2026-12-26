@@ -208,6 +208,40 @@ class DataTablesTest extends TestCase
   }
 
   /** @test */
+  public function the_first_header_click_replaces_the_default_sort()
+  {
+    $this->loginAsAdmin();
+    // The default id order is the reverse of the title order.
+    InventoryLocation::factory()->create(['title' => self::B]);
+    InventoryLocation::factory()->create(['title' => self::A]);
+
+    Livewire::test(Tables\InventoryLocationTable::class)
+      ->set('search', 'QQ')
+      ->assertSeeInOrder([self::B, self::A])
+      ->call('sortBy', 'title')
+      ->assertSet('sorts', ['title' => 'asc'])
+      ->assertSeeInOrder([self::A, self::B])
+      // Later clicks add to the user's own sort.
+      ->call('sortBy', 'id')
+      ->assertSet('sorts', ['title' => 'asc', 'id' => 'asc']);
+
+    // The default column itself still flips direction.
+    Livewire::test(Tables\InventoryLocationTable::class)
+      ->call('sortBy', 'id')
+      ->assertSet('sorts', ['id' => 'desc']);
+
+    // A table outside the base class.
+    Livewire::test(Tables\TaxonomyTable::class)
+      ->call('sortBy', 'name')
+      ->assertSet('sorts', ['name' => 'asc']);
+
+    // A table without a default sort.
+    Livewire::test(Tables\RolesTable::class)
+      ->call('sortBy', 'name')
+      ->assertSet('sorts', ['name' => 'asc']);
+  }
+
+  /** @test */
   public function search_ignores_surrounding_spaces()
   {
     $this->loginAsAdmin();
