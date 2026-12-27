@@ -15,9 +15,10 @@ class CustomRequirePassword extends RequirePassword
    * @param  \Illuminate\Http\Request  $request
    * @param  \Closure  $next
    * @param  string|null  $redirectToRoute
+   * @param  int|null  $passwordTimeoutSeconds
    * @return mixed
    */
-  public function handle($request, Closure $next, $redirectToRoute = null)
+  public function handle($request, Closure $next, $redirectToRoute = null, $passwordTimeoutSeconds = null)
   {
     // Skip password confirmation in the test environment
     if (app()->environment('testing')) {
@@ -27,7 +28,7 @@ class CustomRequirePassword extends RequirePassword
     // Should ask only if user has password = not signed in with providers
     $hasPassword = $this->hasPassword($request);
     if ($hasPassword) {
-      return parent::handle($request, $next, $redirectToRoute);
+      return parent::handle($request, $next, $redirectToRoute, $passwordTimeoutSeconds);
     }
     return $next($request);
   }

@@ -157,6 +157,18 @@ Ex:
 sudo sh ./scripts/deploy-prod.sh
 ```
 
+Do not change `APP_KEY` on a deployed site: stored two-factor secrets are encrypted with it, and users with 2FA enabled could no longer log in. Restoring a database backup needs the same key.
+
+To roll back the Laravel 12 release, undo its migrations **while the new code is still deployed**, then deploy the old code. Old code cannot read the encrypted secrets, and it does not contain the migration that decrypts them. The release adds three migrations:
+
+| Migration | On rollback |
+| --------- | ----------- |
+| `2026_12_25_000001_add_expires_at_to_personal_access_tokens_table` | Undo |
+| `2026_12_24_000002_encrypt_two_factor_authentications` | Undo, or users with 2FA cannot log in |
+| `2026_12_24_000001_add_event_and_batch_uuid_to_activity_log_table` | Keep: the old code ignores the extra columns, and the new code needs them until it is replaced |
+
+Check `php artisan migrate:status` first. If these three are the latest migrations, `php artisan migrate:rollback --step=2` undoes the first two and keeps the third.
+
 #### Resource Routes - Standard Pattern
 
 | Verb   | URI                    | Action  | Route Name     |

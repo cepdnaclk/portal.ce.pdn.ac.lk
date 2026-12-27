@@ -39,6 +39,7 @@ if [ "$#" -eq 0 ] || [ "$1" = "php-fpm" ]; then
   php artisan migrate --force || echo "[entrypoint] migrate skipped (likely DB not ready)"
 
   # Cache configuration, routes and views for performance (after key generation)
+  php artisan permission:cache-reset || true
   php artisan config:cache || true
   php artisan route:cache || true
   php artisan view:cache || true

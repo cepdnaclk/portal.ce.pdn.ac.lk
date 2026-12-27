@@ -9,7 +9,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 
 class TenantsTable extends PersistentStateDataTable
 {
-  public function query(): Builder
+  public function builder(): Builder
   {
     return Tenant::query()->withCount(['users', 'roles', 'news', 'events', 'announcements']);
   }
@@ -26,14 +26,27 @@ class TenantsTable extends PersistentStateDataTable
       Column::make(__('URL'), 'url')
         ->sortable(),
       Column::make(__('Default'), 'is_default')
-        ->sortable(),
-      Column::make(__('Assignments')),
-      Column::make(__('Actions')),
+        ->sortable()
+        ->format(fn($value) => $value
+          ? '<span class="badge badge-success">' . e(__('Default')) . '</span>'
+          : '<span class="badge badge-secondary">' . e(__('No')) . '</span>')
+        ->html(),
+      Column::make(__('Assignments'))
+        ->label(fn($row) => sprintf(
+          '<div>%s: %d</div><div>%s: %d</div><div>%s: %d</div>',
+          e(__('Users')),
+          $row->users_count,
+          e(__('Roles')),
+          $row->roles_count,
+          e(__('Content')),
+          $row->news_count + $row->events_count + $row->announcements_count
+        ))
+        ->html(),
+      Column::make(__('Actions'))
+        ->label(fn($row) => view('backend.tenant.includes.actions', [
+          'model' => $row,
+          'assignmentsCount' => $row->users_count + $row->roles_count + $row->news_count + $row->events_count + $row->announcements_count,
+        ])),
     ];
-  }
-
-  public function rowView(): string
-  {
-    return 'backend.tenant.includes.row';
   }
 }

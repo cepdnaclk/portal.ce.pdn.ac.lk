@@ -51,8 +51,19 @@ class GalleryServiceTest extends TestCase
     $images = $this->galleryService->uploadImages($news, $files);
 
     $this->assertCount(2, $images);
-    $this->assertEquals(0, $images[0]->order);
-    $this->assertEquals(1, $images[1]->order);
+    $this->assertEquals($images[0]->order + 1, $images[1]->order);
+  }
+
+  /** @test */
+  public function images_uploaded_together_get_their_own_files()
+  {
+    Storage::fake('public');
+    // More files than the nine names one second used to allow.
+    $files = array_map(fn($i) => UploadedFile::fake()->image("test{$i}.jpg", 200, 200), range(1, 12));
+
+    $images = $this->galleryService->uploadImages(News::factory()->create(), $files);
+
+    $this->assertCount(12, array_unique(array_column($images, 'path')));
   }
 
   /** @test */

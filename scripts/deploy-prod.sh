@@ -13,6 +13,8 @@ git fetch origin
 sudo git pull
 
 echo "Running: composer install in prod-mode"
+# Caches from the previous release can name packages that no longer exist.
+rm -f bootstrap/cache/*.php
 composer install --optimize-autoloader --no-dev --no-interaction
 composer dump-autoload --no-interaction
 
@@ -31,6 +33,7 @@ php artisan migrate
 # php artisan test
 
 echo "Running: Optimizing the app with caching"
+php artisan permission:cache-reset
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache

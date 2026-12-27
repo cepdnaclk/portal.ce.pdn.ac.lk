@@ -385,8 +385,8 @@ class TaxonomySeeder extends Seeder
 
       // print("\nCreating taxonomy: {$taxonomy['code']}\n");
 
-      $taxonomyRecord = Taxonomy::firstOrCreate([
-        'code' => $taxonomy['code'],
+      // Look up by code only: MySQL never matches a JSON column against a string.
+      $taxonomyRecord = Taxonomy::firstOrCreate(['code' => $taxonomy['code']], [
         'name' => $taxonomy['name'],
         'description' => $taxonomy['description'],
         'properties' => $taxonomy['properties'],
@@ -416,8 +416,9 @@ class TaxonomySeeder extends Seeder
         // print(str_repeat('  ', $level + 1) . "{$term['code']}\n");
         $taxonomyTerm = TaxonomyTerm::firstOrCreate([
           'code' => $term['code'],
-          'name' => $term['name'],
           'taxonomy_id' => $taxonomy->id,
+        ], [
+          'name' => $term['name'],
           'parent_id' => $parent_id,
           'metadata' => isset($term['metadata']) ? json_decode($term['metadata'], true) : null,
         ]);

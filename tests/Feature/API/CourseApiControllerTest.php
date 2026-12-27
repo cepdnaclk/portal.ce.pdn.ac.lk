@@ -12,6 +12,15 @@ class CourseApiControllerTest extends TestCase
 {
   use RefreshDatabase;
 
+  public function setUp(): void
+  {
+    parent::setUp();
+
+    // MySQL compares strings case-insensitively, so the seeded "undergraduate"
+    // rows would be counted together with the ones these tests create.
+    \Illuminate\Support\Facades\DB::table('courses')->delete();
+  }
+
   /** @test */
   public function test_course_api_returns_all_courses()
   {

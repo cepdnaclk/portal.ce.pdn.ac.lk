@@ -1,5 +1,5 @@
 <div class="col-12 col-sm-6" x-data="{
-    time_allocation: $wire.entangle('time_allocation'),
+    time_allocation: $wire.entangle('time_allocation').live,
     isValidInput(key) {
         const value = Number(this.time_allocation[key]);
         // If the value is null, undefined, or an empty string, consider it valid
@@ -32,8 +32,7 @@
                     </div>
                     <div class="input-group mb-3 col ms-3">
                         <input type="number" value="0" class="form-control" aria-describedby="key"
-                            :class="!isValidInput(key) ? 'is-invalid' : ''" x-model.number="time_allocation[key]"
-                            :wire:model.defer="`time_allocation.${key}`">
+                            :class="!isValidInput(key) ? 'is-invalid' : ''" x-model.number="time_allocation[key]">
                         <span class="input-group-text" id="key">hours</span>
                         <div class="invalid-feedback">value must be a positive integer</div>
                     </div>

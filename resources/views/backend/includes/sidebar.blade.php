@@ -53,18 +53,9 @@
 
         {{-- Logs --}}
         @if ($logged_in_user->hasAllAccess())
-            <li class="c-sidebar-nav-dropdown">
-                <x-utils.link href="#" icon="c-sidebar-nav-icon fa fa-list" class="c-sidebar-nav-dropdown-toggle"
+            <li class="c-sidebar-nav-item">
+                <x-utils.link :href="route('log-viewer.index')" class="c-sidebar-nav-link" icon="c-sidebar-nav-icon fa fa-list"
                     :text="__('Logs')" />
-
-                <ul class="c-sidebar-nav-dropdown-items">
-                    <li class="c-sidebar-nav-item">
-                        <x-utils.link :href="route('log-viewer::dashboard')" class="c-sidebar-nav-link" :text="__('Dashboard')" />
-                    </li>
-                    <li class="c-sidebar-nav-item">
-                        <x-utils.link :href="route('log-viewer::logs.list')" class="c-sidebar-nav-link" :text="__('Log Records')" />
-                    </li>
-                </ul>
             </li>
         @endif
 
@@ -92,15 +83,6 @@
                                 :active="activeClass(Route::is('dashboard.announcements.*'), 'c-active')"></x-utils.link>
                         </li>
                     @endif
-
-                    @if ($logged_in_user->hasPermissionTo('user.access.editor.articles'))
-                        {{-- Articles --}}
-                        <li class="c-sidebar-nav-item">
-                            <x-utils.link :href="route('dashboard.article.index')" class="c-sidebar-nav-link" :text="__('Articles')"
-                                :active="activeClass(Route::is('dashboard.article.*'), 'c-active')"></x-utils.link>
-                        </li>
-                    @endif
-
                     @if ($logged_in_user->hasPermissionTo('user.access.editor.news'))
                         {{-- News --}}
                         <li class="c-sidebar-nav-item">
@@ -113,6 +95,13 @@
                         <li class="c-sidebar-nav-item">
                             <x-utils.link :href="route('dashboard.event.index')" class="c-sidebar-nav-link" :text="__('Events')"
                                 :active="activeClass(Route::is('dashboard.event.*'), 'c-active')"></x-utils.link>
+                        </li>
+                    @endif
+                    @if ($logged_in_user->hasPermissionTo('user.access.editor.articles'))
+                        {{-- Articles --}}
+                        <li class="c-sidebar-nav-item">
+                            <x-utils.link :href="route('dashboard.article.index')" class="c-sidebar-nav-link" :text="__('Articles')"
+                                :active="activeClass(Route::is('dashboard.article.*'), 'c-active')"></x-utils.link>
                         </li>
                     @endif
                 </ul>

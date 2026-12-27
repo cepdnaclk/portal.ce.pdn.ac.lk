@@ -82,12 +82,14 @@ class GalleryService
     // Generate unique filename
     $disk = config('gallery.disk');
     $extension = $file->getClientOriginalExtension();
-    $filename = time() . mt_rand(1, 9) . '.' . $extension;
+    $filename = Str::uuid() . '.' . $extension;
     $basePath = config('gallery.storage_path');
     $path = "{$basePath}/{$filename}";
 
     // Store original file
-    Storage::disk($disk)->put($path, file_get_contents($file->getRealPath()));
+    // Filesystem returns false on a failed write instead of raising an error
+    $stored = Storage::disk($disk)->put($path, file_get_contents($file->getRealPath()));
+    throw_unless($stored, \RuntimeException::class, 'Failed to store gallery image.');
 
     // Get next order value
     $nextOrder = $imageable->gallery()->max('order') + 1;
@@ -114,6 +116,7 @@ class GalleryService
     // If this is the first image, make it the cover
     if ($imageable->gallery()->count() === 1) {
       $this->setCoverImage($imageable, $galleryImage->id);
+      $galleryImage->refresh();
     }
 
     return $galleryImage;
@@ -166,7 +169,8 @@ class GalleryService
       }
 
       $sizePath = $galleryImage->getSizePath($sizeName);
-      $disk->put($sizePath, (string) $resizedImage->encode(new AutoEncoder(quality: 90)));
+      $stored = $disk->put($sizePath, (string) $resizedImage->encode(new AutoEncoder(quality: 90)));
+      throw_unless($stored, \RuntimeException::class, 'Failed to store resized gallery image.');
     }
   }
 

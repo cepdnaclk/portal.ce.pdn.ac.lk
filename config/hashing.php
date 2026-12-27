@@ -49,4 +49,17 @@ return [
     'time' => 2,
   ],
 
+  /*
+    |--------------------------------------------------------------------------
+    | Rehash On Login
+    |--------------------------------------------------------------------------
+    |
+    | Signing in moves a password to the configured bcrypt cost if it differs.
+    | lab404/laravel-impersonate builds its own session guard that ignores this
+    | setting and always does so, which makes false here have no effect.
+    |
+    */
+
+  'rehash_on_login' => true,
+
 ];

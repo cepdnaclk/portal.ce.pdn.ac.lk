@@ -24,6 +24,24 @@
         </div><!--form-group-->
     @endif
 
+    @php
+        $timezone = old('timezone', $logged_in_user->timezone);
+        // Keep a former name selectable, or saving the form would clear it.
+        $timezones = array_unique(array_filter([$logged_in_user->timezone, ...timezone_identifiers_list()]));
+    @endphp
+    <div class="form-group row">
+        <label for="timezone" class="col-md-3 col-form-label text-md-right">@lang('Timezone')</label>
+
+        <div class="col-md-9">
+            <select name="timezone" id="timezone" class="form-control">
+                <option value="">@lang('Default') ({{ str_replace('_', ' ', config('app.timezone')) }})</option>
+                @foreach ($timezones as $name)
+                    <option value="{{ $name }}" @selected($name === $timezone)>{{ str_replace('_', ' ', $name) }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div><!--form-group-->
+
     <div class="form-group row mb-0">
         <div class="col col-md-12 float-end">
             <button class="btn btn-sm btn-primary float-end" type="submit">@lang('Update')</button>

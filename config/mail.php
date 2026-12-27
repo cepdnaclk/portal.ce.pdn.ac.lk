@@ -36,13 +36,15 @@ return [
   'mailers' => [
     'smtp' => [
       'transport' => 'smtp',
+      // Symfony Mailer only uses implicit TLS on port 465 unless told to
+      'scheme' => env('MAIL_ENCRYPTION') === 'ssl' ? 'smtps' : null,
+      // Without this, a server that does not offer STARTTLS gets the credentials in plain text
+      'require_tls' => env('MAIL_ENCRYPTION', 'tls') === 'tls',
       'host' => env('MAIL_HOST', 'smtp.mailgun.org'),
       'port' => env('MAIL_PORT', 587),
-      'encryption' => env('MAIL_ENCRYPTION', 'tls'),
       'username' => env('MAIL_USERNAME'),
       'password' => env('MAIL_PASSWORD'),
       'timeout' => null,
-      'auth_mode' => null,
     ],
 
     'ses' => [
@@ -92,7 +94,8 @@ return [
     */
 
   'from' => [
-    'address' => env('MAIL_FROM_ADDRESS', 'portal@ce.pdn.ac.lk'),
+    // Symfony Mailer refuses to send without a sender, so also cover MAIL_FROM_ADDRESS=null
+    'address' => env('MAIL_FROM_ADDRESS') ?: 'portal@ce.pdn.ac.lk',
     'name' => env('MAIL_FROM_NAME', 'CE Portal'),
   ],
 

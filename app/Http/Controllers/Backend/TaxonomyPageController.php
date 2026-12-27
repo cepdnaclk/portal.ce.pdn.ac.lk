@@ -11,7 +11,6 @@ use App\Support\Concerns\ResolvesAvailableTenants;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Config;
@@ -258,7 +257,6 @@ class TaxonomyPageController extends Controller
   public function destroy(TaxonomyPage $taxonomyPage)
   {
     try {
-      Storage::disk('public')->delete($taxonomyPage->file_path);
       $taxonomyPage->delete();
 
       return redirect()

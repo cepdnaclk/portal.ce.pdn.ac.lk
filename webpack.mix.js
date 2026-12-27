@@ -11,11 +11,19 @@ const mix = require('laravel-mix')
  |
  */
 
+// CoreUI 3 and our @import lines use Sass syntax that is removed in Sass 3, and each
+// build repeats the same warnings. Remove this before upgrading Sass to version 3.
+const sassOptions = {
+    outputStyle: 'expanded', // Mix's own default, which passing sassOptions replaces
+    quietDeps: true,
+    silenceDeprecations: ['import'],
+}
+
 mix.setPublicPath('public')
     .setResourceRoot('../') // Turns assets paths in css relative to css file
-    .vue()
-    .sass('resources/sass/frontend/app.scss', 'css/frontend.css')
-    .sass('resources/sass/backend/app.scss', 'css/backend.css')
+    .vue({ version: 3, runtimeOnly: true })
+    .sass('resources/sass/frontend/app.scss', 'css/frontend.css', { sassOptions })
+    .sass('resources/sass/backend/app.scss', 'css/backend.css', { sassOptions })
     .js('resources/js/frontend/app.js', 'js/frontend.js')
     .js('resources/js/backend/app.js', 'js/backend.js')
     .extract([
@@ -28,6 +36,15 @@ mix.setPublicPath('public')
         'lodash',
     ])
     .sourceMaps()
+
+// Vue's bundler build reads this flag; Mix defines only the other two.
+mix.webpackConfig((webpack) => ({
+    plugins: [
+        new webpack.DefinePlugin({
+            __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: 'false',
+        }),
+    ],
+}))
 
 mix.copyDirectory('vendor/tinymce/tinymce', 'public/js/tinymce')
 

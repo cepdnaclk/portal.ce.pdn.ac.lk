@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Backend;
 
 use Livewire\Component;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use App\Domains\AcademicProgram\Course\Models\Course;
 use App\Domains\AcademicProgram\Course\Models\CourseModule;
 use App\Domains\AcademicProgram\Semester\Models\Semester;
@@ -209,11 +210,12 @@ class CreateCourses extends Component
       $this->validate();
       $this->storeCourse();
       return redirect()->route('dashboard.courses.index')->with('Success', 'Course created successfully.');
+    } catch (ValidationException $e) {
+      throw $e; // Livewire shows the messages and keeps the form
     } catch (\Exception $e) {
       \Log::error("Error in submit method: " . $e->getMessage());
-      session()->flash('error', 'There was an error creating the course: ' . $e->getMessage());
+      $this->addError('save', 'There was an error creating the course: ' . $e->getMessage());
     }
-    $this->resetForm();
   }
 
   public function updatedAcademicProgram()
@@ -312,28 +314,6 @@ class CreateCourses extends Component
     }
   }
 
-
-  protected function resetForm()
-  {
-    $this->formStep = 1;
-    $this->academicProgram = '';
-    $this->semester = '';
-    $this->version = '';
-    $this->type = '';
-    $this->code = '';
-    $this->name = '';
-    $this->credits = 0;
-    $this->teaching_methods = '';
-    $this->faq_page = '';
-    $this->content = '';
-    $this->time_allocation = Course::getTimeAllocation();
-    $this->marks_allocation = Course::getMarksAllocation();
-    $this->module_time_allocation = Course::getTimeAllocation();
-    $this->objectives = '';
-    $this->ilos = Course::getILOTemplate();
-    $this->references = [];
-    $this->modules = [];
-  }
 
   public function render()
   {

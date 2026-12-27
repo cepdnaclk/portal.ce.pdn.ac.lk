@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <phpunit
   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-  xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/9.3/phpunit.xsd"
+  xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/10.5/phpunit.xsd"
   bootstrap="vendor/autoload.php"
   colors="true"
 >
-  <coverage processUncoveredFiles="true">
+  <source>
     <include>
       <directory suffix=".php">./app</directory>
     </include>
-  </coverage>
+  </source>
   <testsuites>
-    <!--    <testsuite name="Unit">-->
-    <!--        <directory suffix="Test.php">./tests/Unit</directory>-->
-    <!--    </testsuite>-->
+    <testsuite name="Unit">
+        <directory suffix="Test.php">./tests/Unit</directory>
+    </testsuite>
     <testsuite name="Feature">
       <directory suffix="Test.php">./tests/Feature</directory>
     </testsuite>
@@ -30,8 +30,8 @@
     <server name="APP_TESTING" value="true" />
     <server name="BCRYPT_ROUNDS" value="4" />
     <server name="CACHE_DRIVER" value="array" />
-    <server name="DB_CONNECTION" value="sqlite" />
-    <server name="DB_DATABASE" value=":memory:" />
+    <env name="DB_CONNECTION" value="sqlite" />
+    <env name="DB_DATABASE" value=":memory:" />
     <server name="ENABLE_REGISTRATION" value="true" />
     <server name="LOGIN_CAPTCHA_STATUS" value="false" />
     <server name="REGISTRATION_CAPTCHA_STATUS" value="false" />

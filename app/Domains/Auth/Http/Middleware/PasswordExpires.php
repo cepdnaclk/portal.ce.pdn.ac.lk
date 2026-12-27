@@ -23,7 +23,7 @@ class PasswordExpires
     if ($request->user()->provider == NULL && is_numeric(config('boilerplate.access.user.password_expires_days'))) {
       $password_changed_at = new Carbon($request->user()->password_changed_at ?? $request->user()->created_at);
 
-      if (now()->diffInDays($password_changed_at) >= config('boilerplate.access.user.password_expires_days')) {
+      if ($password_changed_at->diffInDays(now()) >= config('boilerplate.access.user.password_expires_days')) {
         return redirect()
           ->route('frontend.auth.password.expired')
           ->withFlashWarning(__('Your password has expired. We require you to change your password every :days days for security purposes.', [

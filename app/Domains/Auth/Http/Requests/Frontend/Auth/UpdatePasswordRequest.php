@@ -2,9 +2,9 @@
 
 namespace App\Domains\Auth\Http\Requests\Frontend\Auth;
 
+use Illuminate\Validation\Rules\Password;
 use App\Domains\Auth\Rules\UnusedPassword;
 use Illuminate\Foundation\Http\FormRequest;
-use LangleyFoxall\LaravelNISTPasswordRules\PasswordRules;
 
 /**
  * Class UpdatePasswordRequest.
@@ -32,13 +32,14 @@ class UpdatePasswordRequest extends FormRequest
       'current_password' => ['required', 'max:100'],
       'password' => array_merge(
         [
+          'required',
+          'string',
+          'confirmed',
           'max:100',
+          Password::defaults(),
           new UnusedPassword($this->user()),
         ],
-        PasswordRules::changePassword(
-          $this->email,
-          config('boilerplate.access.user.password_history') ? 'current_password' : null
-        )
+        config('boilerplate.access.user.password_history') ? ['different:current_password'] : []
       ),
     ];
   }

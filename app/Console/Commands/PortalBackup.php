@@ -245,6 +245,10 @@ class PortalBackup extends Command
       '--single-transaction',
       '--quick',
       '--lock-tables=false',
+      // Both avoid server-wide privileges (RELOAD, PROCESS) that the app user should not
+      // have. lets use MariaDB's mysqldump, which has no GTID option, ignore it.
+      '--loose-set-gtid-purged=OFF',
+      '--no-tablespaces',
       '-h',
       $host,
       '-P',

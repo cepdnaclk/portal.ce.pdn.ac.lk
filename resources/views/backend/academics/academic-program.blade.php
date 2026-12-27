@@ -21,12 +21,12 @@
                     <ul>
                         <li>
                             <a
-                                href="{{ route('dashboard.semesters.index') }}?filters[academic_program]=undergraduate">Semesters</a>
+                                href="{{ route('dashboard.semesters.index') }}?table-filters[academic_program]=undergraduate">Semesters</a>
                             <ul>
                                 @foreach ($academicPrograms as $key => $value)
                                     <li>
                                         <a
-                                            href="{{ route('dashboard.semesters.index') }}?filters[academic_program]=undergraduate&filters[version]={{ $key }}">{{ $value }}</a>
+                                            href="{{ route('dashboard.semesters.index') }}?table-filters[academic_program]=undergraduate&table-filters[version]={{ $key }}">{{ $value }}</a>
                                     </li>
                                 @endforeach
                             </ul>
@@ -34,12 +34,12 @@
                         </li>
                         <li>
                             <a
-                                href="{{ route('dashboard.courses.index') }}?filters[academic_program]=undergraduate">Courses</a>
+                                href="{{ route('dashboard.courses.index') }}?table-filters[academic_program]=undergraduate">Courses</a>
                             <ul>
                                 @foreach ($academicPrograms as $key => $value)
                                     <li>
                                         <a
-                                            href="{{ route('dashboard.courses.index') }}?filters[academic_program]=undergraduate&filters[version]={{ $key }}">{{ $value }}</a>
+                                            href="{{ route('dashboard.courses.index') }}?table-filters[academic_program]=undergraduate&table-filters[version]={{ $key }}">{{ $value }}</a>
                                     </li>
                                 @endforeach
                             </ul>
@@ -50,11 +50,11 @@
                     <ul>
                         <li>
                             <a
-                                href="{{ route('dashboard.semesters.index') }}?filters[academic_program]=postgraduate">Semesters</a>
+                                href="{{ route('dashboard.semesters.index') }}?table-filters[academic_program]=postgraduate">Semesters</a>
                         </li>
                         <li>
                             <a
-                                href="{{ route('dashboard.courses.index') }}?filters[academic_program]=postgraduate">Courses</a>
+                                href="{{ route('dashboard.courses.index') }}?table-filters[academic_program]=postgraduate">Courses</a>
                         </li>
                     </ul>
                 </div>

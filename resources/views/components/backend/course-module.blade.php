@@ -1,5 +1,5 @@
 <div x-data="{
-    modules: @entangle('modules').defer,
+    modules: @entangle('modules'),
     selectedItem: null,
     editIndex: null,
     isEditing: false,
