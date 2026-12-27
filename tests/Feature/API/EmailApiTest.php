@@ -1,6 +1,6 @@
 <?php
 
-namespace Tests\Feature\Api;
+namespace Tests\Feature\API;
 
 use App\Domains\Email\Models\ApiKey;
 use App\Domains\Email\Models\EmailDeliveryLog;
