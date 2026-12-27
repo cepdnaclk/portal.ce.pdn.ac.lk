@@ -30,7 +30,7 @@ class MailTransportTest extends TestCase
    *
    * @dataProvider settings
    */
-  public function smtp_settings_build_a_transport(string $encryption, int $port, bool $implicitTls): void
+  public function smtp_settings_build_a_transport(string $encryption, int $port, bool $implicitTls, bool $requiresTls): void
   {
     $_SERVER['MAIL_HOST'] = 'smtp.example.test';
     $_SERVER['MAIL_PORT'] = (string) $port;
@@ -46,17 +46,18 @@ class MailTransportTest extends TestCase
     $this->assertSame('smtp.example.test', $transport->getStream()->getHost());
     $this->assertSame($port, $transport->getStream()->getPort());
     $this->assertSame($implicitTls, $transport->getStream()->isTLS());
+    $this->assertSame($requiresTls, $transport->isTlsRequired());
     $this->assertSame('portal', $transport->getUsername());
   }
 
   public static function settings(): array
   {
     return [
-      'STARTTLS' => ['tls', 587, false],
-      'tls on 465' => ['tls', 465, true],
-      'ssl on 465' => ['ssl', 465, true],
-      'ssl on another port' => ['ssl', 2465, true],
-      'none' => ['null', 25, false],
+      'STARTTLS' => ['tls', 587, false, true],
+      'tls on 465' => ['tls', 465, true, true],
+      'ssl on 465' => ['ssl', 465, true, false],
+      'ssl on another port' => ['ssl', 2465, true, false],
+      'none' => ['null', 25, false, false],
     ];
   }
 }

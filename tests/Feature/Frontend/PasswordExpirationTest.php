@@ -3,6 +3,7 @@
 namespace Tests\Feature\Frontend;
 
 use App\Domains\Auth\Models\User;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 /**
@@ -70,7 +71,7 @@ class PasswordExpirationTest extends TestCase
     $this->get('/intranet/account')->assertRedirect('/password/expired');
 
     $response = $this->patch('/password/expired', [
-      'current_password' => '1234',
+      'current_password' => 'secret',
       'password' => 'OC4Nzu270N!QBVi%U%qX',
       'password_confirmation' => 'OC4Nzu270N!QBVi%U%qX',
     ])->assertRedirect('/intranet/account');
@@ -78,6 +79,24 @@ class PasswordExpirationTest extends TestCase
     $response->assertSessionHas('flash_success', __('Password successfully updated.'));
 
     $this->get('/intranet/account')->assertOk();
+  }
+
+  /** @test */
+  public function an_expired_password_is_not_changed_without_the_current_password()
+  {
+    $user = User::factory()->passwordExpired()->create();
+
+    $this->actingAs($user);
+
+    $this->patch('/password/expired', [
+      'current_password' => 'not-the-password',
+      'password' => 'OC4Nzu270N!QBVi%U%qX',
+      'password_confirmation' => 'OC4Nzu270N!QBVi%U%qX',
+    ])->assertSessionHas('flash_danger', __('That is not your old password.'))
+      ->assertSessionMissing(['_old_input.current_password', '_old_input.password', '_old_input.password_confirmation']);
+
+    $this->assertTrue(Hash::check('secret', $user->fresh()->password));
+    $this->get('/intranet/account')->assertRedirect('/password/expired');
   }
 
   /** @test */
