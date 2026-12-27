@@ -59,8 +59,7 @@ class DataTablesTest extends TestCase
     $this->loginAsAdmin();
 
     // filter: [name, value matching only ALPHA] or null when the table has none
-    // sort: column that orders ALPHA before BRAVO, or null when the query's own
-    // orderBy wins over the column sort (existing behaviour)
+    // sort: column that orders ALPHA before BRAVO, or null when none does
     $spec = $this->{$case}();
     ['table' => $class, 'params' => $params, 'filter' => $filter, 'sort' => $sort] = $spec;
     [$alpha, $bravo] = $case === 'taxonomyFiles' ? [strtolower(self::A), strtolower(self::B)] : [self::A, self::B];
@@ -85,7 +84,7 @@ class DataTablesTest extends TestCase
       $make()->assertSeeHtml('href="' . $spec['link'] . '"');
     }
 
-    // Tables that order in the query: BRAVO is newer, so it comes first.
+    // Tables that show the newest first by default: BRAVO is newer, so it comes first.
     if ($spec['newestFirst'] ?? false) {
       $make()->assertSeeInOrder([$bravo, $alpha]);
     }
@@ -492,5 +491,49 @@ class DataTablesTest extends TestCase
     Tenant::factory()->create(['name' => self::B]);
 
     return $this->spec(Tables\TenantsTable::class, null, 'name') + ['link' => route('dashboard.tenants.edit', $first)];
+  }
+
+  /** @test */
+  public function a_chosen_sort_replaces_the_default_order()
+  {
+    $this->loginAsAdmin();
+
+    // ALPHA is enabled and older; the default order puts the newer BRAVO first.
+    foreach (['articles', 'events', 'news'] as $case) {
+      $class = $this->{$case}()['table'];
+      $make = fn() => Livewire::test($class)->set('perPage', 50);
+
+      $make()->assertSeeInOrder([self::B, self::A]);
+      $this->sort($make(), 'enabled', 'desc')->assertSeeInOrder([self::A, self::B]);
+    }
+  }
+
+  /** @test */
+  public function the_default_sort_works_on_a_column_that_is_not_shown()
+  {
+    $this->loginAsAdmin();
+    $this->courses();
+    $this->age(Course::where('name', self::A)->first(), -1);
+
+    Livewire::test(Tables\CourseTable::class)->set('perPage', 50)->assertSeeInOrder([self::A, self::B]);
+
+    $this->age(Course::where('name', self::A)->first(), 9000);
+    $this->age(Course::where('name', self::B)->first(), -1);
+
+    Livewire::test(Tables\CourseTable::class)->set('perPage', -1)->assertSeeInOrder([self::B, self::A]);
+  }
+
+  /** @test */
+  public function the_event_type_filter_uses_the_stored_keys()
+  {
+    $this->loginAsAdmin();
+    // Keys with a gap, as after an editor adds or removes a type.
+    cache()->put('event_type_map', [0 => 'Event', 10 => 'Workshop']);
+    Event::factory()->create(['title' => self::A, 'event_type' => ['10']]);
+    Event::factory()->create(['title' => self::B, 'event_type' => ['0']]);
+
+    $table = Livewire::test(Tables\EventsTable::class)->set('perPage', 50)->assertSeeHtml('value="10"');
+
+    $this->filter($table, 'event_type', '10')->assertSee(self::A)->assertDontSee(self::B);
   }
 }

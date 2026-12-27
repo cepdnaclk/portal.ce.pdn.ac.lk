@@ -32,6 +32,8 @@ class UpdateProfileRequest extends FormRequest
       'email' => [Rule::requiredIf(function () {
         return config('boilerplate.access.user.change_email');
       }), 'max:255', 'email', Rule::unique('users')->ignore($this->user()->id)],
+      // Older accounts can hold a former name, such as Asia/Calcutta.
+      'timezone' => ['nullable', 'timezone:all_with_bc'],
     ];
   }
 }

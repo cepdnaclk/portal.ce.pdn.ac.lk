@@ -67,8 +67,7 @@ class NewsTable extends PersistentStateDataTable
       ->with(['tenant', 'author'])
       ->when(!auth()->user()->hasAllAccess(), function ($query) use ($tenantIds) {
         $query->whereIn('tenant_id', $tenantIds);
-      })
-      ->orderBy('published_at', 'desc');
+      });
   }
 
   public function toggleEnable($newsId)

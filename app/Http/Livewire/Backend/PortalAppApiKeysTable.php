@@ -60,7 +60,6 @@ class PortalAppApiKeysTable extends PersistentStateDataTable
   public function builder(): Builder
   {
     return ApiKey::query()
-      ->where('portal_app_id', $this->portalApp->id)
-      ->orderByDesc('created_at');
+      ->where('portal_app_id', $this->portalApp->id);
   }
 }

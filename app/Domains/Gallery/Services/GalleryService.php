@@ -82,7 +82,7 @@ class GalleryService
     // Generate unique filename
     $disk = config('gallery.disk');
     $extension = $file->getClientOriginalExtension();
-    $filename = time() . mt_rand(1, 9) . '.' . $extension;
+    $filename = Str::uuid() . '.' . $extension;
     $basePath = config('gallery.storage_path');
     $path = "{$basePath}/{$filename}";
 

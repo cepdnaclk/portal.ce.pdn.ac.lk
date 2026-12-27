@@ -201,6 +201,10 @@ class UserService extends BaseService
   {
     $user->name = $data['name'] ?? null;
 
+    if (array_key_exists('timezone', $data)) {
+      $user->timezone = $data['timezone'];
+    }
+
     if ($user->canChangeEmail() && $user->email !== $data['email']) {
       $user->email = $data['email'];
       $user->email_verified_at = null;

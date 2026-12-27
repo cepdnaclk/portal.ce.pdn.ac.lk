@@ -98,4 +98,26 @@ class UserAccountTest extends TestCase
     // Double check
     $this->get('/intranet/account')->assertRedirect('/email/verify');
   }
+
+  /** @test */
+  public function a_user_can_set_their_timezone()
+  {
+    $user = User::factory()->user()->create(['timezone' => 'Asia/Calcutta']);
+    $this->actingAs($user);
+    $update = fn(array $data) => $this->patch('/intranet/profile/update', ['name' => 'Jane'] + $data);
+
+    // A former name stays selected and can be saved again.
+    $this->get('/intranet/account')->assertSee('<option value="Asia/Calcutta" selected>', false);
+    $update(['timezone' => 'Asia/Calcutta'])->assertSessionHasNoErrors();
+
+    $update(['timezone' => 'Mars/Base'])->assertSessionHasErrors('timezone');
+    $update([]);
+    $this->assertSame('Asia/Calcutta', $user->fresh()->timezone);
+
+    $update(['timezone' => 'Europe/London'])->assertSessionHasNoErrors();
+    $this->assertSame('Europe/London', $user->fresh()->timezone);
+
+    $update(['timezone' => '']);
+    $this->assertNull($user->fresh()->timezone);
+  }
 }

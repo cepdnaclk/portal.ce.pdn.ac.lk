@@ -369,4 +369,30 @@ class TwoFactorAuthenticationTest extends TestCase
       ->post('/login', ['email' => '2fa@example.com', 'password' => 'secret', '2fa_code' => $user->makeTwoFactorCode()]);
     $this->assertAuthenticatedAs($user);
   }
+
+  /** @test */
+  public function opening_another_page_keeps_the_pending_login()
+  {
+    $user = $this->userWithTwoFactor();
+    $this->login();
+    $this->get('/register');
+    $this->get('/register');
+
+    $this->post('/login', ['2fa_code' => $user->makeTwoFactorCode()]);
+
+    $this->assertAuthenticatedAs($user);
+    $this->assertEmpty(session('_2fa_login'));
+  }
+
+  /** @test */
+  public function returning_to_the_login_page_drops_the_pending_login()
+  {
+    $user = $this->userWithTwoFactor();
+    $this->login();
+    $this->get('/login')->assertOk()->assertSessionMissing('_2fa_login');
+
+    $this->post('/login', ['2fa_code' => $user->makeTwoFactorCode()])->assertSessionHasErrors('email');
+
+    $this->assertGuest();
+  }
 }

@@ -166,13 +166,13 @@ class TaxonomyFileController extends Controller
       'tenant_id' => ['required', Rule::in($availableTenantIds)],
     ]);
 
+    $oldPath = $taxonomyFile->file_path;
+
     try {
       $taxonomyFile->taxonomy_id = $validated['taxonomy_id'] ?? null;
       $taxonomyFile->tenant_id = $validated['tenant_id'];
 
       if ($request->hasFile('file')) {
-        Storage::disk('public')->delete($taxonomyFile->file_path);
-
         $uploaded = $request->file('file');
         $taxonomyFile->file_name = $validated['file_name'];
 
@@ -193,6 +193,11 @@ class TaxonomyFileController extends Controller
 
       $taxonomyFile->updated_by = Auth::user()->id;
       $taxonomyFile->save();
+
+      // Only now is the old file no longer needed. The new one may have replaced it in place.
+      if ($oldPath && $oldPath !== $taxonomyFile->file_path) {
+        Storage::disk('public')->delete($oldPath);
+      }
 
       return redirect()
         ->route('dashboard.taxonomy-files.index')

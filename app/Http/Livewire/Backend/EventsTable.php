@@ -22,7 +22,8 @@ class EventsTable extends PersistentStateDataTable
     parent::configure();
 
     $this->setPerPageAccepted([5, 10, 20, 50, -1])
-      ->setDefaultPerPage(10);
+      ->setDefaultPerPage(10)
+      ->setDefaultSort('created_at', 'desc');
   }
 
   public function columns(): array
@@ -82,8 +83,7 @@ class EventsTable extends PersistentStateDataTable
       ->with(['tenant', 'author'])
       ->when(! auth()->user()?->hasAllAccess(), function ($query) use ($tenantIds) {
         $query->whereIn('tenant_id', $tenantIds);
-      })
-      ->orderBy('created_at', 'desc');
+      });
   }
 
   public function toggleEnable($eventId)
@@ -125,7 +125,7 @@ class EventsTable extends PersistentStateDataTable
         ])
         ->filter(fn(Builder $query, $value) => (int) $value === 1 ? $query->getUpcomingEvents() : $query->getPastEvents()),
       SelectFilter::make('Event Type')
-        ->options(array_merge(['' => 'Any'], Event::eventTypeMap()))
+        ->options(['' => 'Any'] + Event::eventTypeMap())
         ->filter(fn(Builder $query, $value) => $query->where('event_type', 'LIKE', "%\"$value\"%")),
     ]);
   }

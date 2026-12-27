@@ -69,7 +69,9 @@ class TaxonomyTermTable extends PersistentStateDataTable
   {
     return TaxonomyTerm::query()
       ->where('taxonomy_id', $this->taxonomy->id)
-      ->with('user')->orderBy('parent_id');
+      ->with('user')
+      // Keep the terms of one parent together until the user picks a sort.
+      ->when(! $this->hasSorts(), fn($query) => $query->orderBy('parent_id'));
   }
 
   public function filters(): array

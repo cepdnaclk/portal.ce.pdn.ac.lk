@@ -53,6 +53,9 @@ class LoginController
    */
   public function showLoginForm()
   {
+    // Back at the start, so drop the credentials of a login still waiting for its code.
+    session()->forget(config('two-factor.login.key'));
+
     return view('frontend.auth.login');
   }
 

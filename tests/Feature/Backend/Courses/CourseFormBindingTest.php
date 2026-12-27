@@ -77,4 +77,23 @@ class CourseFormBindingTest extends TestCase
       ->call('courseSelected', $course->id)
       ->assertDispatched('prerequisitesUpdated');
   }
+
+  /** @test */
+  public function an_invalid_module_keeps_the_form_and_shows_the_message()
+  {
+    $this->loginAsCourseManager();
+    $module = ['id' => 1, 'name' => 'Intro', 'description' => 'Text', 'time_allocation' => ['lectures' => 1.5]];
+
+    foreach ([[EditCourses::class, ['course' => $this->course()], 'update'], [CreateCourses::class, [], 'submit']] as [$class, $params, $save]) {
+      Livewire::test($class, $params)
+        ->set('name', 'Kept name')
+        ->set('formStep', 3)
+        ->set('modules', [$module])
+        ->call($save)
+        ->assertHasErrors('modules.0.time_allocation.lectures')
+        ->assertSet('formStep', 3)
+        ->assertSet('name', 'Kept name')
+        ->assertSeeHtml('alert alert-danger');
+    }
+  }
 }

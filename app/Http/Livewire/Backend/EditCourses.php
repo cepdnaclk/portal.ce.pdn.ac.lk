@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Backend;
 
 use Livewire\Component;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use App\Domains\AcademicProgram\Course\Models\Course;
 use App\Domains\AcademicProgram\Course\Models\CourseModule;
 use App\Domains\AcademicProgram\Semester\Models\Semester;
@@ -239,11 +240,12 @@ class EditCourses extends Component
       }
       $this->updateCourse();
       return redirect()->route('dashboard.courses.index')->with('Success', 'Course updated successfully.');
+    } catch (ValidationException $e) {
+      throw $e; // Livewire shows the messages and keeps the form
     } catch (\Exception $e) {
       \Log::error("Error in update method: " . $e->getMessage());
-      session()->flash('error', 'There was an error updating the course: ' . $e->getMessage());
+      $this->addError('save', 'There was an error updating the course: ' . $e->getMessage());
     }
-    $this->resetForm();
   }
 
   public function updatedAcademicProgram()
@@ -343,29 +345,6 @@ class EditCourses extends Component
       \Log::error("Error in updateCourse method: " . $e->getMessage());
       throw $e;
     }
-  }
-
-  protected function resetForm()
-  {
-    $this->formStep = 1;
-    $this->academicProgram = '';
-    $this->semester = '';
-    $this->version = '';
-    $this->type = '';
-    $this->code = '';
-    $this->name = '';
-    $this->credits = null;
-    $this->teaching_methods = '';
-    $this->faq_page = '';
-    $this->content = '';
-    $this->time_allocation = Course::getTimeAllocation();
-    $this->marks_allocation = Course::getMarksAllocation();
-    $this->module_time_allocation = Course::getTimeAllocation();
-    $this->objectives = '';
-    $this->ilos = Course::getILOTemplate();
-    $this->references = [];
-    $this->modules = [];
-    $this->prerequisites = [];
   }
 
   public function render()

@@ -83,15 +83,6 @@
                                 :active="activeClass(Route::is('dashboard.announcements.*'), 'c-active')"></x-utils.link>
                         </li>
                     @endif
-
-                    @if ($logged_in_user->hasPermissionTo('user.access.editor.articles'))
-                        {{-- Articles --}}
-                        <li class="c-sidebar-nav-item">
-                            <x-utils.link :href="route('dashboard.article.index')" class="c-sidebar-nav-link" :text="__('Articles')"
-                                :active="activeClass(Route::is('dashboard.article.*'), 'c-active')"></x-utils.link>
-                        </li>
-                    @endif
-
                     @if ($logged_in_user->hasPermissionTo('user.access.editor.news'))
                         {{-- News --}}
                         <li class="c-sidebar-nav-item">
@@ -104,6 +95,13 @@
                         <li class="c-sidebar-nav-item">
                             <x-utils.link :href="route('dashboard.event.index')" class="c-sidebar-nav-link" :text="__('Events')"
                                 :active="activeClass(Route::is('dashboard.event.*'), 'c-active')"></x-utils.link>
+                        </li>
+                    @endif
+                    @if ($logged_in_user->hasPermissionTo('user.access.editor.articles'))
+                        {{-- Articles --}}
+                        <li class="c-sidebar-nav-item">
+                            <x-utils.link :href="route('dashboard.article.index')" class="c-sidebar-nav-link" :text="__('Articles')"
+                                :active="activeClass(Route::is('dashboard.article.*'), 'c-active')"></x-utils.link>
                         </li>
                     @endif
                 </ul>

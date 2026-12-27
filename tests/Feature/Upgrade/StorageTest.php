@@ -102,4 +102,31 @@ class StorageTest extends TestCase
     $response->assertRedirect(route('dashboard.taxonomy-pages.index'));
     $this->assertModelMissing($page);
   }
+
+  /** @test */
+  public function a_replaced_taxonomy_file_is_deleted_only_after_the_new_one_is_stored(): void
+  {
+    Storage::fake('public');
+    $this->loginAsAdmin();
+    $file = TaxonomyFile::factory()->create(['tenant_id' => Tenant::defaultId(), 'file_path' => 'taxonomy_files/old.pdf']);
+    Storage::disk('public')->put('taxonomy_files/old.pdf', 'old');
+    Storage::disk('public')->makeDirectory('taxonomy_files/blocked.pdf');
+
+    $replace = fn(string $name) => $this->put(route('dashboard.taxonomy-files.update', $file), [
+      'file' => UploadedFile::fake()->create('new.pdf', 10, 'application/pdf'),
+      'file_name' => $name,
+      'tenant_id' => Tenant::defaultId(),
+    ]);
+
+    $replace('blocked')->assertStatus(500);
+    Storage::disk('public')->assertExists('taxonomy_files/old.pdf');
+
+    $replace('new')->assertRedirect();
+    Storage::disk('public')->assertExists('taxonomy_files/new.pdf');
+    Storage::disk('public')->assertMissing('taxonomy_files/old.pdf');
+
+    // The same name is written in place and must survive.
+    $replace('new')->assertRedirect();
+    Storage::disk('public')->assertExists('taxonomy_files/new.pdf');
+  }
 }

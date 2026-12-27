@@ -264,6 +264,7 @@
             <div class="container-fluid">
                 <div class="row">
                     <div class="col p-3">
+                        @include('backend.includes.partials.course-form-errors')
                         <div class="float-end">
                             @if ($canUpdate)
                                 <button type="button" class="btn btn-dark btn-w-150 me-4" wire:click="update">

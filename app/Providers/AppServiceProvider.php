@@ -41,7 +41,12 @@ class AppServiceProvider extends ServiceProvider
   {
     Paginator::useBootstrap();
     Schema::defaultStringLength(191);
-    ini_set('max_execution_time', 0); // 0 = unlimited
+
+    // PHP already runs console commands (backups, queue workers) without a limit.
+    if (! $this->app->runningInConsole()) {
+      ini_set('max_execution_time', 120);
+    }
+
     AliasLoader::getInstance()->alias('Socialite', Socialite::class);
 
     // Laravel 8 gets no security releases, so harden the framework validator here

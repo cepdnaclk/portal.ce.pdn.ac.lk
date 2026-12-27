@@ -2,8 +2,10 @@
 
 namespace App\Http\Livewire\Components;
 
+use Illuminate\Database\Eloquent\Builder;
+
 /**
- * Page size and search handling shared by every data table.
+ * Page size, sorting and search handling shared by every data table.
  */
 trait KeepsTableState
 {
@@ -64,6 +66,27 @@ trait KeepsTableState
 
     session([$this->getPerPageKey() => $this->perPage]);
     $this->resetPage($this->getComputedPageName());
+  }
+
+  /**
+   * The library would add the default sort to the user's own sorts on mount. It
+   * would then outrank every column the user clicks, so applySorting() uses it
+   * only while no column is chosen.
+   */
+  protected function setupDefaultSorting(): void
+  {
+    //
+  }
+
+  public function applySorting(): Builder
+  {
+    if (! $this->hasSorts() && $this->hasDefaultSort()) {
+      $query = $this->getBuilder();
+
+      return $query->orderBy($query->qualifyColumn($this->getDefaultSortColumn()), $this->getDefaultSortDirection());
+    }
+
+    return parent::applySorting();
   }
 
   private function getPerPageKey(): string
