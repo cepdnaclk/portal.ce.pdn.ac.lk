@@ -14,6 +14,7 @@
     "@coreui/icons": "3.1.0",
     "@fortawesome/fontawesome-free": "^7.3.1",
     "@popperjs/core": "^2.11.8",
+    "@vue/compiler-sfc": "^3.5.48",
     "alpinejs": "^3.17.6",
     "axios": "^1.23.0",
     "bootstrap": "^5.3.9",
@@ -29,12 +30,11 @@
     "sass": "^1.109.0",
     "sass-loader": "^16.0.8",
     "sweetalert2": "^11.26.29",
-    "@vue/compiler-sfc": "^3.5.48",
     "vue": "^3.5.48",
     "vue-loader": "^17.4.2",
     "webpack": "~5.105.2"
   },
-  "packageManager": "pnpm@10.30.0",
+  "packageManager": "pnpm@12.31.0",
   "dependencies": {
     "@marcreichel/alpine-auto-animate": "^1.1.0"
   }
