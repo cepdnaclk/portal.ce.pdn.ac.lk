@@ -100,9 +100,14 @@ class LoginController
     }
 
     // The package leaves encryption to the session when the session is encrypted.
-    $request->merge($session instanceof EncryptedStore
-      ? $credentials
-      : array_map([Crypt::class, 'decryptString'], $credentials));
+    if (! $session instanceof EncryptedStore) {
+      // A login started before the upgrade holds each value encrypted on its own.
+      $credentials = is_string($credentials)
+        ? Crypt::decrypt($credentials)
+        : array_map([Crypt::class, 'decryptString'], $credentials);
+    }
+
+    $request->merge($credentials);
 
     return true;
   }

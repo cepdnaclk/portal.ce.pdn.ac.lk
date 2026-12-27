@@ -5,6 +5,7 @@ namespace Tests\Feature\Frontend;
 use App\Domains\Auth\Models\User;
 use App\Http\Livewire\Backend\UsersTable;
 use App\Http\Livewire\Frontend\TwoFactorAuthentication;
+use Illuminate\Support\Facades\Crypt;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -130,9 +131,34 @@ class TwoFactorAuthenticationTest extends TestCase
     $this->actingAs($user);
 
     $this->delete(route('frontend.auth.account.2fa.destroy'), ['code' => $user->makeTwoFactorCode()])
-      ->assertSessionHasNoErrors();
+      ->assertSessionHasNoErrors()
+      ->assertRedirect('/intranet/account#two-factor-authentication');
 
     $this->assertFalse($user->fresh()->hasTwoFactorEnabled());
+  }
+
+  /** @test */
+  public function the_recovery_codes_page_links_back_to_the_two_factor_tab()
+  {
+    $this->actingAs($this->userWithTwoFactor());
+
+    $this->withSession(['auth.password_confirmed_at' => time()])
+      ->get(route('frontend.auth.account.2fa.show'))
+      ->assertSee('href="' . route('intranet.user.account') . '#two-factor-authentication"', false);
+  }
+
+  /** @test */
+  public function a_login_started_before_the_upgrade_can_still_be_finished()
+  {
+    $user = $this->userWithTwoFactor();
+
+    // laragear/two-factor 2 encrypted each credential on its own.
+    $this->withSession(['_2fa_login' => [
+      'credentials' => ['email' => Crypt::encryptString('2fa@example.com'), 'password' => Crypt::encryptString('secret')],
+      'remember' => false,
+    ]])->post('/login', ['2fa_code' => $user->makeTwoFactorCode()]);
+
+    $this->assertAuthenticatedAs($user);
   }
 
   /** First login step: correct password, no code. */

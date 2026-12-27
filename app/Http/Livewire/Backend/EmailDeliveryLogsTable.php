@@ -11,13 +11,12 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 class EmailDeliveryLogsTable extends PersistentStateDataTable
 {
-  public int $perPage = 20;
-
   public function configure(): void
   {
     parent::configure();
 
     $this->setPerPageAccepted([10, 20, 50, 100, -1])
+      ->setDefaultPerPage(20)
       ->setDefaultSort('created_at', 'desc');
   }
 

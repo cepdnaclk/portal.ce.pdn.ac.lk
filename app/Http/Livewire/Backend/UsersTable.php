@@ -16,8 +16,6 @@ class UsersTable extends PersistentStateDataTable
 {
   use UserTableColumns;
 
-  public int $perPage = 25;
-
   /**
    * @var
    */
@@ -35,7 +33,8 @@ class UsersTable extends PersistentStateDataTable
   {
     parent::configure();
 
-    $this->setPerPageAccepted([10, 25, 50, 100, -1]);
+    $this->setPerPageAccepted([10, 25, 50, 100, -1])
+      ->setDefaultPerPage(25);
   }
 
   /**

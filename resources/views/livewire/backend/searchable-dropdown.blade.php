@@ -25,7 +25,7 @@
         <div class="card position-absolute w-100 mt-1 shadow" style="z-index: 1050;">
             <div class="card-body p-2">
                 <input type="text" class="form-control mb-2" placeholder="Search..."
-                    wire:model.debounce.200ms="search">
+                    wire:model.live.debounce.200ms="search">
                 <ul class="list-group overflow-auto" style="max-height: 240px;">
                     @forelse ($this->filteredOptions as $key => $label)
                         <li class="list-group-item list-group-item-action py-2 px-2" role="button"

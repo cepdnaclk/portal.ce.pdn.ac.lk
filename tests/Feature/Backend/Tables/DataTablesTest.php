@@ -37,17 +37,17 @@ class DataTablesTest extends TestCase
 
   private function search($table, string $term)
   {
-    return $table->set('table.search', $term);
+    return $table->set('search', $term);
   }
 
   private function filter($table, string $name, $value)
   {
-    return $table->set("table.filters.{$name}", $value);
+    return $table->set("filterComponents.{$name}", $value);
   }
 
   private function sort($table, string $field, string $direction)
   {
-    return $table->set('table.sorts', [$field => $direction]);
+    return $table->set('sorts', [$field => $direction]);
   }
 
   /**
@@ -66,7 +66,7 @@ class DataTablesTest extends TestCase
     [$alpha, $bravo] = $case === 'taxonomyFiles' ? [strtolower(self::A), strtolower(self::B)] : [self::A, self::B];
 
     // perPage: seeded rows would otherwise push ALPHA/BRAVO off the first page
-    $make = fn () => Livewire::test($class, $params)->set('perPage', 50);
+    $make = fn() => Livewire::test($class, $params)->set('perPage', 50);
 
     $make()->assertSee($alpha)->assertSee($bravo);
 
@@ -103,7 +103,7 @@ class DataTablesTest extends TestCase
     $this->courses();
     $cookie = 'datatable_state_CourseTable';
 
-    Livewire::test(Tables\CourseTable::class)->set('table.search', self::A)->set('perPage', 50);
+    Livewire::test(Tables\CourseTable::class)->set('search', self::A)->set('perPage', 50);
 
     $saved = app('cookie')->queued($cookie)->getValue();
     $this->assertSame(self::A, json_decode($saved, true)['filters']['search']);
@@ -122,16 +122,42 @@ class DataTablesTest extends TestCase
   {
     $this->loginAsAdmin();
     $this->courses();
-    $link = route('dashboard.courses.index') . '?table[filters][academic_program]=undergraduate&table[filters][version]=1';
+    $link = route('dashboard.courses.index') . '?table-filters[academic_program]=undergraduate&table-filters[version]=1';
 
     $this->get(route('dashboard.home'))->assertSee($link);
 
     $this->get($link)->assertSee(self::A)->assertDontSee(self::B);
   }
 
+  /** @test */
+  public function each_table_remembers_its_own_page_size()
+  {
+    $this->loginAsAdmin();
+
+    Livewire::test(Tables\EventsTable::class)->set('perPage', 5);
+    Livewire::test(Tables\AnnouncementTable::class)->set('perPage', 100);
+
+    Livewire::test(Tables\EventsTable::class)->assertSet('perPage', 5);
+    Livewire::test(Tables\AnnouncementTable::class)->assertSet('perPage', 100);
+  }
+
+  /** @test */
+  public function a_page_size_in_the_url_wins_over_the_saved_one()
+  {
+    $this->loginAsAdmin();
+    Livewire::test(Tables\AnnouncementTable::class)->set('perPage', 50);
+
+    Livewire::withQueryParams(['tableperPage' => 100])
+      ->test(Tables\AnnouncementTable::class)->assertSet('perPage', 100);
+
+    // A size the table does not offer is ignored.
+    Livewire::withQueryParams(['tableperPage' => 7])
+      ->test(Tables\AnnouncementTable::class)->assertSet('perPage', 50);
+  }
+
   /**
-   * All tables share the page size session key, so a size another table offers
-   * must not undo the user's choice here.
+   * The library shares one page size session key between all tables, so a size
+   * another table offers must not undo the user's choice here.
    *
    * @dataProvider tablesOutsideTheBaseClass
    * @test
@@ -142,6 +168,35 @@ class DataTablesTest extends TestCase
     session(['table-perPage' => 20]);
 
     Livewire::test($class)->set('perPage', 100)->assertSet('perPage', 100);
+  }
+
+  /** @test */
+  public function a_table_starts_with_its_own_page_size()
+  {
+    $this->loginAsAdmin();
+
+    Livewire::test(Tables\TaxonomyFileTable::class)->assertSet('perPage', 100);
+    Livewire::test(Tables\EventsTable::class)->assertSet('perPage', 10);
+    Livewire::test(Tables\CourseTable::class)->assertSet('perPage', 25);
+  }
+
+  /**
+   * A select with no matching option posts an empty string, which Livewire
+   * turns into null for an int property.
+   *
+   * @dataProvider tablesWithDefaultPageSize
+   * @test
+   */
+  public function an_empty_page_size_falls_back_to_the_default(string $class, int $default)
+  {
+    $this->loginAsAdmin();
+
+    Livewire::test($class)->set('perPage', '')->assertSet('perPage', $default);
+  }
+
+  public static function tablesWithDefaultPageSize(): array
+  {
+    return [[Tables\SemesterTable::class, 25], [Tables\TaxonomyTable::class, 25]];
   }
 
   public static function tablesOutsideTheBaseClass(): array
@@ -163,10 +218,26 @@ class DataTablesTest extends TestCase
   public static function tables(): array
   {
     return collect([
-      'announcements', 'articles', 'courses', 'emailDeliveryLogs', 'events', 'news', 'apiKeys',
-      'portalApps', 'roleAssignedUsers', 'roles', 'semesters', 'taxonomyFiles', 'taxonomyLists',
-      'taxonomyPages', 'taxonomies', 'taxonomyTerms', 'tenantAssignedUsers', 'tenants', 'users',
-    ])->mapWithKeys(fn ($case) => [$case => [$case]])->all();
+      'announcements',
+      'articles',
+      'courses',
+      'emailDeliveryLogs',
+      'events',
+      'news',
+      'apiKeys',
+      'portalApps',
+      'roleAssignedUsers',
+      'roles',
+      'semesters',
+      'taxonomyFiles',
+      'taxonomyLists',
+      'taxonomyPages',
+      'taxonomies',
+      'taxonomyTerms',
+      'tenantAssignedUsers',
+      'tenants',
+      'users',
+    ])->mapWithKeys(fn($case) => [$case => [$case]])->all();
   }
 
   private function spec(string $class, ?array $filter, ?string $sort, array $params = []): array

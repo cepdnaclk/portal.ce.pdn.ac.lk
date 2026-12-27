@@ -22,9 +22,9 @@ updates:
           - dependency-name: 'webpack'
             versions: ['>=5.106']
           # Major upgrades that need a code migration first
-          - dependency-name: 'vue'
+          - dependency-name: 'sass'
             update-types: ['version-update:semver-major']
-          - dependency-name: 'vue-loader'
+          - dependency-name: 'sass-loader'
             update-types: ['version-update:semver-major']
           - dependency-name: 'jquery'
             update-types: ['version-update:semver-major']
@@ -43,3 +43,16 @@ updates:
               dependency-type: 'production'
           dev:
               dependency-type: 'development'
+      ignore:
+          # Major upgrades that need a code migration first
+          - dependency-name: 'laravel/framework'
+            update-types: ['version-update:semver-major']
+          - dependency-name: 'livewire/livewire'
+            update-types: ['version-update:semver-major']
+          # PHPUnit 12 ignores the /** @test */ comments, so those tests stop running
+          - dependency-name: 'phpunit/phpunit'
+            update-types: ['version-update:semver-major']
+          - dependency-name: 'spatie/laravel-permission'
+            update-types: ['version-update:semver-major']
+          - dependency-name: 'intervention/image'
+            update-types: ['version-update:semver-major']

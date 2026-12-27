@@ -30,12 +30,12 @@
        ClearAll() {
            this.items = [];
            this.selectedItem = null;
-           $wire.emitUp('itemsUpdated', '{{ $type }}', this.items);
+           $wire.$dispatch('itemsUpdated', ['{{ $type }}', this.items]);
        },
        deleteItem() {
            if (this.selectedItem !== null) {
                this.items.splice(this.selectedItem, 1);
-               $wire.emitUp('itemsUpdated', '{{ $type }}', this.items);
+               $wire.$dispatch('itemsUpdated', ['{{ $type }}', this.items]);
                this.selectedItem = null;
            }
        },
@@ -45,7 +45,7 @@
                this.items[this.selectedItem - 1] = this.items[this.selectedItem];
                this.items[this.selectedItem] = temp;
                this.selectedItem -= 1;
-               $wire.emitUp('itemsUpdated', '{{ $type }}', this.items);
+               $wire.$dispatch('itemsUpdated', ['{{ $type }}', this.items]);
            }
        },
        moveDown() {
@@ -54,7 +54,7 @@
                this.items[this.selectedItem + 1] = this.items[this.selectedItem];
                this.items[this.selectedItem] = temp;
                this.selectedItem += 1;
-               $wire.emitUp('itemsUpdated', '{{ $type }}', this.items);
+               $wire.$dispatch('itemsUpdated', ['{{ $type }}', this.items]);
            }
        },
        editItem() {
@@ -142,7 +142,7 @@
            } else {
                this.items.push(normalized);
            }
-           $wire.emitUp('itemsUpdated', '{{ $type }}', this.items);
+           $wire.$dispatch('itemsUpdated', ['{{ $type }}', this.items]);
            this.userInput = '';
            this.selectedItem = null;
    

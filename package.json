@@ -29,21 +29,13 @@
     "sass": "^1.109.0",
     "sass-loader": "^16.0.8",
     "sweetalert2": "^11.26.29",
-    "vue": "^2.7.16",
-    "vue-loader": "^15.11.1",
-    "vue-template-compiler": "^2.7.16",
+    "@vue/compiler-sfc": "^3.5.48",
+    "vue": "^3.5.48",
+    "vue-loader": "^17.4.2",
     "webpack": "~5.105.2"
   },
   "packageManager": "pnpm@10.30.0",
   "dependencies": {
     "@marcreichel/alpine-auto-animate": "^1.1.0"
-  },
-  "pnpm": {
-    "overrides": {
-      "postcss@<8": "^8.5.35",
-      "uuid@8": "^11.1.1",
-      "websocket-driver@0.7": "^0.8.3",
-      "webpack": "~5.105.2"
-    }
   }
 }

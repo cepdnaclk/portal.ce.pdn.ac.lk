@@ -32,7 +32,7 @@
                                             </label>
                                         </div>
                                         <select id="dropAcademicProgram" name="dropAcademicProgram" class="form-select"
-                                            wire:model="academicProgram">
+                                            wire:model.live="academicProgram">
                                             <option style="display:none" selected></option>
                                             @foreach ($academicProgramsList as $academicProgramId => $academicProgramTitle)
                                                 <option value="{{ $academicProgramId }}">{{ $academicProgramTitle }}
@@ -55,7 +55,7 @@
                                             </x-backend.taxonomy-tooltip>
                                         </div>
                                         <select id="dropCurriculum" name="dropCurriculum" class="form-select"
-                                            wire:model="version">
+                                            wire:model.live="version">
                                             <option style="display:none" selected></option>
                                             @foreach ($curriculumList as $key => $value)
                                                 <option value="{{ $key }}">{{ $value }}</option>
@@ -72,7 +72,7 @@
                                             <label for="drop1">Semester*</label>
                                         </div>
                                         <select id="dropSemester" name="dropSemester" class="form-select"
-                                            wire:model="semester">
+                                            wire:model.live="semester">
                                             <option style="display:none" selected></option>
                                             @foreach ($semestersList as $semesterId => $semesterTitle)
                                                 <option value="{{ $semesterId }}">{{ $semesterTitle }}</option>
@@ -89,7 +89,7 @@
                                             <label>Code*</label>
                                         </div>
                                         <div class="input-group">
-                                            <input type="text" class="form-control" wire:model.lazy = "code">
+                                            <input type="text" class="form-control" wire:model.blur = "code">
                                         </div>
                                         @error('code')
                                             <span class="text-danger">{{ $message }}</span>
@@ -102,7 +102,7 @@
                                             <label>Name*</label>
                                         </div>
                                         <div class="input-group">
-                                            <input type="text" class="form-control" wire:model.lazy = "name">
+                                            <input type="text" class="form-control" wire:model.blur = "name">
                                         </div>
                                         @error('name')
                                             <div class="text-danger">{{ $message }}</div>
@@ -115,7 +115,7 @@
                                         <div class="col ps-0">
                                             <label for="dropType">Type*</label>
                                         </div>
-                                        <select id="dropType" name="dropType" class="form-select" wire:model="type">
+                                        <select id="dropType" name="dropType" class="form-select" wire:model.live="type">
                                             <option style="display:none" selected></option>
                                             @foreach (App\Domains\AcademicProgram\Course\Models\Course::getTypes() as $key => $value)
                                                 <option value="{{ $key }}">{{ $value }}</option>
@@ -132,7 +132,7 @@
                                             <label>Credits*</label>
                                         </div>
                                         <div class="input-group">
-                                            <input type="number" class="form-control" wire:model.lazy ="credits">
+                                            <input type="number" class="form-control" wire:model.blur ="credits">
                                         </div>
                                         @error('credits')
                                             <span class="text-danger">{{ $message }}</span>
@@ -146,7 +146,7 @@
                                         </div>
                                         <div class="input-group">
                                             <input type="text" class="form-control"
-                                                wire:model.lazy = "teaching_methods">
+                                                wire:model.blur = "teaching_methods">
                                         </div>
                                         @error('teaching_methods')
                                             <div class="text-danger">{{ $message }}</div>
@@ -159,7 +159,7 @@
                                             <label>FAQ page</label>
                                         </div>
                                         <div class="input-group">
-                                            <input type="text" class="form-control" wire:model.lazy = "faq_page"
+                                            <input type="text" class="form-control" wire:model.blur = "faq_page"
                                                 placeholder="https://faq.ce.pdn.ac.lk/academics/">
                                         </div>
                                         @error('faq_page')
@@ -170,7 +170,7 @@
                                     {{-- Content --}}
                                     <div class="my-2" id="contentarea">
                                         <label for="contentTextarea">Content</label>
-                                        <textarea class="form-control" id="contentTextarea" wire:model.lazy = "content" rows="3"></textarea>
+                                        <textarea class="form-control" id="contentTextarea" wire:model.blur = "content" rows="3"></textarea>
                                         @error('content')
                                             <div class="text-danger">{{ $message }}</div>
                                         @enderror
@@ -206,7 +206,7 @@
                                 'placeholder' => '',
                                 'rows' => 8,
                                 'style' => 'height: 200px;',
-                                'wire:model.lazy' => 'objectives',
+                                'wire:model.blur' => 'objectives',
                             ]) !!}
                             <label for="floatingTextarea">Aims/Objectives</label>
                             @error('objectives')
