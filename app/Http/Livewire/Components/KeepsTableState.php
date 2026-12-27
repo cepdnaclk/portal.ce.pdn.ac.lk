@@ -13,32 +13,62 @@ trait KeepsTableState
    */
   public bool $stateRestored = false;
 
-  public function booted(): void
+  /**
+   * Runs on every request, after mount() and after the library has run configure().
+   */
+  public function bootedKeepsTableState(): void
   {
-    parent::booted();
+    $this->setTrimSearchStringEnabled();
 
     if (! $this->stateRestored) {
-      $this->restorePerPage(session($this->getTableName() . '-perPage'));
+      $this->restoreState();
       $this->stateRestored = true;
     }
   }
 
-  public function getSearch(): ?string
+  protected function restoreState(): void
   {
-    $search = parent::getSearch();
-
-    return $search === null ? null : trim($search);
+    $this->restorePageSize();
   }
 
   /**
-   * The library would re-apply the page size from the session on every render.
-   * All tables share that session key, so it is only read on the first load.
+   * The library picks a page size before configure() has said which are accepted.
+   * A size in the URL wins over the one saved in the session.
+   */
+  protected function restorePageSize(): void
+  {
+    $this->perPage = $this->getDefaultPerPage();
+    $this->restorePerPage(session($this->getPerPageKey()));
+    $this->restorePerPage(request()->query($this->getQueryStringAlias() . 'perPage'));
+  }
+
+  /**
+   * The library would re-apply the page size from its own session key on every
+   * render. All tables share that key, so it is not used.
    */
   public function setupPagination(): void
   {
     if (! in_array($this->perPage, $this->getPerPageAccepted(), true)) {
-      $this->setPerPage($this->getPerPageAccepted()[0]);
+      $this->setPerPage($this->getDefaultPerPage());
     }
+  }
+
+  /**
+   * Replaces the library's version, which saves the size under a key shared by
+   * all tables. Livewire turns an empty page size into null.
+   */
+  public function updatedPerPage(int|string|null $value): void
+  {
+    $this->perPage = $this->getDefaultPerPage();
+    $this->restorePerPage($value);
+
+    session([$this->getPerPageKey() => $this->perPage]);
+    $this->resetPage($this->getComputedPageName());
+  }
+
+  private function getPerPageKey(): string
+  {
+    return class_basename(static::class) . '-perPage';
   }
 
   private function restorePerPage($perPage): void

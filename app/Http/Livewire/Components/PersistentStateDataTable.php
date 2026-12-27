@@ -26,16 +26,6 @@ abstract class PersistentStateDataTable extends DataTableComponent
       ->setAdditionalSelects($this->builder()->getModel()->getTable() . '.*');
   }
 
-  public function booted(): void
-  {
-    parent::booted();
-
-    if (! $this->stateRestored) {
-      $this->restoreState();
-      $this->stateRestored = true;
-    }
-  }
-
   /**
    * Runs at the end of every request, so the cookie always matches the table.
    */
@@ -43,20 +33,20 @@ abstract class PersistentStateDataTable extends DataTableComponent
   {
     $filters = $this->getAppliedFiltersWithValues();
 
-    if (($search = $this->getSearch()) !== null && $search !== '') {
+    if (($search = $this->getSearch()) !== '') {
       $filters['search'] = $search;
     }
 
     Cookie::queue($this->getCookieKey(), json_encode([
       'filters' => $filters,
       'perPage' => $this->perPage,
-      'page' => $this->{$this->getComputedPageName()} ?? 1,
+      'page' => $this->getPage($this->getComputedPageName()),
     ]), 0);
   }
 
   protected function restoreState(): void
   {
-    $this->restorePerPage(session($this->getTableName() . '-perPage'));
+    $this->restorePageSize();
 
     if (! empty(request()->query())) {
       return;
@@ -70,7 +60,7 @@ abstract class PersistentStateDataTable extends DataTableComponent
 
     foreach ($data['filters'] ?? [] as $key => $value) {
       if ($key === 'search') {
-        $this->{$this->getTableName()}['search'] = $value;
+        $this->setSearch($value);
       } elseif ($this->getFilterByKey($key)) {
         $this->setFilter($key, $value);
       }

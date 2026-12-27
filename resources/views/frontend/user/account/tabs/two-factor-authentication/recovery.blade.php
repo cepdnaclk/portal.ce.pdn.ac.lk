@@ -46,7 +46,7 @@
                             @endforeach
                         </div><!--row-->
 
-                        <a href="{{ route('intranet.user.account', ['#two-factor-authentication']) }}"
+                        <a href="{{ route('intranet.user.account') }}#two-factor-authentication"
                             class="btn btn-sm btn-block btn-success">@lang('I have stored these codes in a safe place')</a>
                     </x-slot>
                 </x-frontend.card>

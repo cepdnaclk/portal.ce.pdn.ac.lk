@@ -13,6 +13,8 @@ git fetch origin
 sudo git pull
 
 echo "Running: composer install in prod-mode"
+# Caches from the previous release can name packages that no longer exist.
+rm -f bootstrap/cache/*.php
 composer install --optimize-autoloader --no-dev --no-interaction
 composer dump-autoload --no-interaction
 

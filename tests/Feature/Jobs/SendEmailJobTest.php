@@ -34,17 +34,17 @@ class SendEmailJobTest extends TestCase
 
     (new SendEmailJob($log->id, $payload))->handle();
 
-    // The mail library (Swift here, Symfony from Laravel 9) is touched only below.
-    $messages = app('mailer')->getSwiftMailer()->getTransport()->messages();
+    $messages = app('mailer')->getSymfonyTransport()->messages();
     $this->assertCount(1, $messages);
-    $message = $messages->first();
+    $message = $messages->first()->getOriginalMessage();
+    $addresses = fn (array $list) => array_map(fn ($address) => $address->getAddress(), $list);
 
-    $this->assertSame(['to@example.com'], array_keys($message->getTo()));
-    $this->assertSame(['cc@example.com'], array_keys($message->getCc()));
-    $this->assertSame(['bcc@example.com'], array_keys($message->getBcc()));
-    $this->assertSame(['reply@example.com'], array_keys($message->getReplyTo()));
+    $this->assertSame(['to@example.com'], $addresses($message->getTo()));
+    $this->assertSame(['cc@example.com'], $addresses($message->getCc()));
+    $this->assertSame(['bcc@example.com'], $addresses($message->getBcc()));
+    $this->assertSame(['reply@example.com'], $addresses($message->getReplyTo()));
     $this->assertSame('Hello', $message->getSubject());
-    $this->assertStringContainsString('Body', $message->getBody());
+    $this->assertStringContainsString('Body', $message->getHtmlBody());
     $this->assertSame(EmailDeliveryLog::STATUS_SENT, $log->fresh()->status);
   }
 }

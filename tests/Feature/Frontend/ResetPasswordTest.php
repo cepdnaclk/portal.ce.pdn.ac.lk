@@ -67,6 +67,28 @@ class ResetPasswordTest extends TestCase
     ]);
 
     $this->assertTrue(Hash::check(']EqZL4}zBT', $user->fresh()->password));
+    $this->assertAuthenticatedAs($user);
+  }
+
+  /** @test */
+  public function a_password_reset_does_not_sign_in_a_user_with_two_factor_authentication()
+  {
+    $user = User::factory()->user()->create(['email' => 'john@example.com']);
+    $user->createTwoFactorAuth();
+    $user->enableTwoFactorAuth();
+
+    $token = $this->app->make('auth.password.broker')->createToken($user);
+
+    $this->post('password/reset', [
+      'token' => $token,
+      'email' => 'john@example.com',
+      'password' => ']EqZL4}zBT',
+      'password_confirmation' => ']EqZL4}zBT',
+    ])->assertRedirect(route('frontend.auth.login'))
+      ->assertSessionHas('flash_success', __('passwords.reset'));
+
+    $this->assertGuest();
+    $this->assertTrue(Hash::check(']EqZL4}zBT', $user->fresh()->password));
   }
 
   /** @test */

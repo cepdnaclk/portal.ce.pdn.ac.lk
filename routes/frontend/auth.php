@@ -74,7 +74,9 @@ Route::group(['as' => 'auth.'], function () {
                   ->push(__('Disable Two Factor Authentication'), route('frontend.auth.account.2fa.disable'));
               });
 
-            Route::delete('/', [DisableTwoFactorAuthenticationController::class, 'destroy'])->name('destroy');
+            Route::delete('/', [DisableTwoFactorAuthenticationController::class, 'destroy'])
+              ->name('destroy')
+              ->middleware('throttle:10,60,2fa-disable');
           });
         });
       });

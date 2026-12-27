@@ -10,13 +10,12 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 class PortalAppTable extends PersistentStateDataTable
 {
-  public int $perPage = 10;
-
   public function configure(): void
   {
     parent::configure();
 
     $this->setPerPageAccepted([5, 10, 25, 50, -1])
+      ->setDefaultPerPage(10)
       ->setDefaultSort('name', 'asc');
   }
 

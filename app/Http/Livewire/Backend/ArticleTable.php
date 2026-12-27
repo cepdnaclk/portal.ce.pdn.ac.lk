@@ -17,13 +17,12 @@ class ArticleTable extends PersistentStateDataTable
 
   protected string $tenantSortColumn = 'slug';
 
-  public int $perPage = 25;
-
   public function configure(): void
   {
     parent::configure();
 
     $this->setPerPageAccepted([25, 50, 100, -1])
+      ->setDefaultPerPage(25)
       ->setDefaultSort('published_at', 'desc');
   }
 

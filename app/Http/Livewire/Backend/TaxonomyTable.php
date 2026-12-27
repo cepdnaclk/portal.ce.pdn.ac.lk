@@ -17,8 +17,6 @@ class TaxonomyTable extends DataTableComponent
 
   protected string $tenantSortColumn = 'slug';
 
-  public int $perPage = 25;
-
   public function configure(): void
   {
     $this->setPrimaryKey('id')
@@ -26,6 +24,7 @@ class TaxonomyTable extends DataTableComponent
       ->setColumnSelectDisabled()
       ->setAdditionalSelects('taxonomies.*')
       ->setPerPageAccepted([10, 25, 50, 100, -1])
+      ->setDefaultPerPage(25)
       ->setDefaultSort('created_at', 'desc');
   }
 

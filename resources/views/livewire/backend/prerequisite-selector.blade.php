@@ -5,7 +5,7 @@
             <div class="col-md-6">
                 <div class="p-2 bg-light border rounded">
                     <h5>Available Courses</h5>
-                    <input wire:model.debounce.300ms="searchTerm" type="text" class="form-control mb-3"
+                    <input wire:model.live.debounce.300ms="searchTerm" type="text" class="form-control mb-3"
                         placeholder="Search course by name or code">
 
                     <ul class="list-group overflow-auto" style="max-height: 400px;">
