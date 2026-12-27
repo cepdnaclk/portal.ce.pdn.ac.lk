@@ -41,7 +41,7 @@ class AppServiceProvider extends ServiceProvider
   {
     Paginator::useBootstrap();
     Schema::defaultStringLength(191);
-    ini_set('max_execution_time', 120);
+    ini_set('max_execution_time', 0); // 0 = unlimited
     AliasLoader::getInstance()->alias('Socialite', Socialite::class);
 
     // Laravel 8 gets no security releases, so harden the framework validator here
